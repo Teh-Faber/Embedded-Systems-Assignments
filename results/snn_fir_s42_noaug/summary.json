@@ -1,0 +1,100 @@
+{
+  "model": "snn",
+  "filter": "fir",
+  "seed": 42,
+  "config": "snn_fir_s42_noaug",
+  "augment": false,
+  "python_accuracy": 0.7,
+  "python_confusion": [
+    [
+      9,
+      2,
+      0,
+      19
+    ],
+    [
+      1,
+      25,
+      1,
+      3
+    ],
+    [
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      1,
+      8,
+      1,
+      20
+    ]
+  ],
+  "spikes_input_mean": 125.09166666666667,
+  "spikes_layer1_mean": 1098.1916666666666,
+  "spikes_layer2_mean": 2092.2083333333335,
+  "spikes_layer3_mean": 92.33333333333333,
+  "csim_accuracy": 0.683333,
+  "csim_agreement": 116,
+  "csim_windows": 120,
+  "clock_target_ns": 10.0,
+  "clock_estimated_ns": 7.3,
+  "latency_cycles": 534891,
+  "latency_us": 5349.0,
+  "est_bram_18k": 12,
+  "est_dsp": 0,
+  "est_ff": 6149,
+  "est_lut": 15927,
+  "csim_spikes_input_mean": 125.09166666666667,
+  "csim_spikes_layer1_mean": 1089.15,
+  "csim_spikes_layer2_mean": 2076.2916666666665,
+  "csim_spikes_layer3_mean": 96.24166666666666,
+  "impl_lut": 6527.0,
+  "rp_available_lut": 36400.0,
+  "impl_ff": 5825.0,
+  "rp_available_ff": 72800.0,
+  "impl_bram_tiles": 5.5,
+  "rp_available_bram_tiles": 100.0,
+  "impl_dsp": 8.0,
+  "rp_available_dsp": 160.0,
+  "wns_ns": 0.524,
+  "whs_ns": 0.018,
+  "board_agreement": 116,
+  "board_windows": 120,
+  "board_accuracy": 0.6833333333333332,
+  "board_confusion": [
+    [
+      7,
+      4,
+      1,
+      18
+    ],
+    [
+      1,
+      25,
+      1,
+      3
+    ],
+    [
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      0,
+      9,
+      1,
+      20
+    ]
+  ],
+  "board_infer_us_mean": 5137,
+  "board_infer_us_std": 0.0,
+  "board_repeat": 5,
+  "dfx_us": 42454,
+  "board_spikes_input_mean": 125.09166666666667,
+  "board_spikes_layer1_mean": 1089.15,
+  "board_spikes_layer2_mean": 2076.2916666666665,
+  "board_spikes_layer3_mean": 96.24166666666666
+}

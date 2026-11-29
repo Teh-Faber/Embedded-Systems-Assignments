@@ -1,0 +1,90 @@
+{
+  "model": "cnn",
+  "filter": "fir",
+  "seed": 42,
+  "config": "cnn_fir_s42",
+  "augment": true,
+  "python_accuracy": 0.6833333333333333,
+  "python_confusion": [
+    [
+      9,
+      3,
+      1,
+      17
+    ],
+    [
+      0,
+      27,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      1,
+      7,
+      6,
+      16
+    ]
+  ],
+  "csim_accuracy": 0.675,
+  "csim_agreement": 118,
+  "csim_windows": 120,
+  "csim_logit_err_mean": 0.0172,
+  "csim_logit_err_max": 0.0706,
+  "clock_target_ns": 10.0,
+  "clock_estimated_ns": 7.3,
+  "latency_cycles": 9185,
+  "latency_us": 91.85,
+  "est_bram_18k": 39,
+  "est_dsp": 82,
+  "est_ff": 7630,
+  "est_lut": 8432,
+  "impl_lut": 2710.0,
+  "rp_available_lut": 36400.0,
+  "impl_ff": 3220.0,
+  "rp_available_ff": 72800.0,
+  "impl_bram_tiles": 19.0,
+  "rp_available_bram_tiles": 100.0,
+  "impl_dsp": 81.0,
+  "rp_available_dsp": 160.0,
+  "wns_ns": 0.616,
+  "whs_ns": 0.042,
+  "board_agreement": 118,
+  "board_windows": 120,
+  "board_accuracy": 0.675,
+  "board_confusion": [
+    [
+      9,
+      3,
+      1,
+      17
+    ],
+    [
+      0,
+      27,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      0,
+      9,
+      6,
+      15
+    ]
+  ],
+  "board_infer_us_mean": 88,
+  "board_infer_us_std": 0.0,
+  "board_repeat": 5,
+  "dfx_us": 42457
+}

@@ -1,0 +1,13 @@
+Test accuracy: 0.7000 (84/120)
+Best epoch: 92 of 100 (val_acc=0.7917)
+
+circle: 0.3000
+square: 0.8333
+stroke: 1.0000
+triangle: 0.6667
+
+Confusion matrix (rows=true, cols=pred)
+[[ 9  2  0 19]
+ [ 1 25  1  3]
+ [ 0  0 30  0]
+ [ 1  8  1 20]]

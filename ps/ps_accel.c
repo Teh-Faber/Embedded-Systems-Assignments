@@ -42,7 +42,7 @@ typedef struct {
  * is kept. */
 static const ModelRegisters model_registers[] = {
     [MODEL_CNN] = {.input_ptr = 0x10u, .prediction = 0x1Cu, .logits = 0x30u, .logit_bits = 16u},
-    [MODEL_SNN] = {.input_ptr = 0x10u, .prediction = 0x1Cu, .logits = 0x30u, .logit_bits = 32u},
+    [MODEL_SNN] = {.input_ptr = 0x10u, .prediction = 0x1Cu, .logits = 0x40u, .logit_bits = 32u},
 };
 
 /* The controller owns hardware readiness. A timeout or a failed switch

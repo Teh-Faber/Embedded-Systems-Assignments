@@ -1,0 +1,1488 @@
+{
+  "summary": {
+    "windows": 120,
+    "repeat": 5,
+    "failed_runs": 0,
+    "agreement": 118,
+    "agreement_pct": 98.33333333333333,
+    "correct": 81,
+    "accuracy_pct": 67.5,
+    "confusion": [
+      [
+        9,
+        3,
+        1,
+        17
+      ],
+      [
+        0,
+        27,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        0,
+        9,
+        6,
+        15
+      ]
+    ],
+    "infer_us_mean": 88,
+    "infer_us_std": 0.0,
+    "infer_us_min": 88,
+    "infer_us_max": 88,
+    "dfx_us": 42457,
+    "disagreeing_windows": [
+      15,
+      115
+    ]
+  },
+  "windows": [
+    {
+      "index": 0,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 3,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 5,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 6,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 7,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 8,
+      "label": 1,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 9,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 10,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 11,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 12,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 13,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 14,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 15,
+      "label": 3,
+      "python": 3,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 16,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 17,
+      "label": 0,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 18,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 19,
+      "label": 3,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 20,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 21,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 22,
+      "label": 1,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 23,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 24,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 25,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 26,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 27,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 28,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 29,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 30,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 31,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 32,
+      "label": 0,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 33,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 34,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 35,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 36,
+      "label": 1,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 37,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 38,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 39,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 40,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 41,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 42,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 43,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 44,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 45,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 46,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 47,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 48,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 49,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 50,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 51,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 52,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 53,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 54,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 55,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 56,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 57,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 58,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 59,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 60,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 61,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 62,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 63,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 64,
+      "label": 3,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 65,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 66,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 67,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 68,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 69,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 70,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 71,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 72,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 73,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 74,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 75,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 76,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 77,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 78,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 79,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 80,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 81,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 82,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 83,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 84,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 85,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 86,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 87,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 88,
+      "label": 3,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 89,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 90,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 91,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 92,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 93,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 94,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 95,
+      "label": 3,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 96,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 97,
+      "label": 0,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 98,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 99,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 100,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 101,
+      "label": 0,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 102,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 103,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 104,
+      "label": 3,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 105,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 106,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 107,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 108,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 109,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 110,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 111,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 112,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 113,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 114,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "index": 115,
+      "label": 3,
+      "python": 0,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 116,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "index": 117,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 118,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 119,
+      "label": 3,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  ]
+}

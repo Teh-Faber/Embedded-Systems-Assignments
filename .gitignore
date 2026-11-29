@@ -56,3 +56,4 @@ pl/vivado/dfx_static_*.xsa
 
 # GHDL simulation output (pl/sim/imu/run_ghdl.sh)
 pl/sim/imu/build/
+.env/
