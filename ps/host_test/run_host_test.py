@@ -8,13 +8,13 @@ and pyserial).
 The real ps_imu_main.c, ps_imu.c, ps_accel.c and ps_uart.c run against
 mock.c (UART on a pseudo-terminal, fake accelerator, DFX that always works)
 and pl_sim.py (the capture BRAM). Checked: info, streaming with the filter
-check, labelled recording, window snapshot, debug inference with both models
-(class and scores from the fake accelerator), SW1 refusing PC inference,
-malformed requests.
+check, labelled recording, window snapshot, debug and live inference with
+both models, SW1 refusing PC inference, malformed requests.
 """
 
 import json
 import os
+import queue
 import shutil
 import struct
 import subprocess
@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 import serial
+from pl_sim import CTRL_SW1, CTRL_GYRO, GYRO_OVERRIDE
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -33,7 +34,11 @@ TOOL = [sys.executable, str(REPO / "pc" / "imu_tool.py")]
 N = json.loads((REPO / "filters" / "filters.json").read_text())["n_samples"]   # window length
 RATE = 97.64    # real sample rate of the PL stand-in (the board's sensor); the header says 104 Hz
 CFLAGS = ["-std=gnu11", "-O1", "-Wall", "-Wextra", "-Werror", "-DSDT", "-no-pie", "-fno-pie",
-          f"-I{HERE / 'stubs'}", f"-I{PS}"]
+          f"-DIMU_MODEL_WINDOW_SAMPLES={N}", f"-I{HERE / 'stubs'}", f"-I{PS}"]
+
+sys.path.insert(0, str(REPO / "pc"))
+from imu_tool import (Board, IMU_LIVE_STATE, IMU_RESULT, LIVE_STATE,
+                      LIVE_PHASES, LIVE_ID_BIT, decode_result)
 
 failures = []
 
@@ -60,6 +65,58 @@ def build():
     subprocess.run(["gcc", *CFLAGS, "-o", str(BUILD / "ps_imu_host"), str(PS / "ps_imu_main.c"),
                     str(PS / "ps_imu.c"), *common], check=True)
     print("built ps_imu_host with -Wall -Wextra -Werror")
+
+
+def live_capture(board, timeout):
+    results = {}
+    deadline = time.monotonic() + timeout
+    try:
+        while time.monotonic() < deadline:
+            kind, ident, body = board.live_events.get(timeout=max(0.0, deadline - time.monotonic()))
+            if kind == IMU_RESULT:
+                model, result = decode_result(body)
+                results[model] = result
+            elif kind == IMU_LIVE_STATE:
+                state = LIVE_STATE.unpack(body)
+                if LIVE_PHASES[state[0]] in ("done", "error"):
+                    return ident, state, results
+    except queue.Empty:
+        pass
+    return 0, None, results
+
+
+def test_live(port, ctrl, ref):
+    board = Board(port)
+    try:
+        classes = board.info()["n_classes"]
+        board.configure_live(3, 3429, 1714, 20)
+        ctrl[CTRL_GYRO] = GYRO_OVERRIDE | 5000
+        ctrl[CTRL_SW1] = 1
+        time.sleep(0.15)
+        while not board.live_events.empty():
+            kind, _, body = board.live_events.get_nowait()
+            if kind == IMU_LIVE_STATE:
+                check(LIVE_PHASES[LIVE_STATE.unpack(body)[0]] != "capturing",
+                      "gyro: waits for rest before arming")
+        ctrl[CTRL_GYRO] = GYRO_OVERRIDE
+        time.sleep(0.25)
+        ctrl[CTRL_GYRO] = GYRO_OVERRIDE | 5000
+        ident, state, results = live_capture(board, N / RATE + 3)
+        check(ident & LIVE_ID_BIT and state is not None and LIVE_PHASES[state[0]] == "done" and
+              state[5] - state[4] == N and state[6] - state[4] == 20 and set(results) == {"cnn", "snn"},
+              "gyro: one fixed window including 20 pre-trigger samples goes to both models")
+        ctrl[CTRL_SW1] = 0
+        time.sleep(0.05)
+        if state and set(results) == {"cnn", "snn"}:
+            first, end, _ = state[4:]
+            replay, _ = board.infer(ref[first:end], 3, classes)
+            check(all(results[m].get("window_end") == end and results[m]["status"] == 0 and
+                      results[m]["scores"] == replay[m]["scores"] and
+                      results[m]["class_id"] == replay[m]["class_id"] for m in results),
+                  "gyro: replaying the captured window gives identical classes and logits")
+    finally:
+        ctrl[CTRL_SW1] = ctrl[CTRL_GYRO] = 0
+        board.close()
 
 
 def main():
@@ -94,6 +151,11 @@ def main():
         rc, out = tool(port, "info")
         check(rc == 0 and f"filter         {kind}" in out and f"n_samples      {N}" in out
               and "imu_ok         True" in out, "info: filter, window length, sensor ok")
+        board = Board(port)
+        try:
+            classes = board.info()["n_classes"]
+        finally:
+            board.close()
 
         csv = BUILD / "stream.csv"
         rc, out = tool(port, "stream", "--seconds", "3", "--out", str(csv))
@@ -152,21 +214,25 @@ def main():
               f"window: the newest {N} filtered samples, oldest first")
 
         res = BUILD / "infer.json"
-        rc, out = tool(port, "infer", "--input", str(win), "--models", "both", "--classes", "5", "--json", str(res))
+        rc, out = tool(port, "infer", "--input", str(win), "--models", "both", "--json", str(res))
         r = json.loads(res.read_text()) if res.exists() else {"results": {}, "dfx_us": {}}
         s = int(w[:, 8:14].sum())
-        exp_cls = s % 5
+        exp_cls = s % classes
         cnn, snn = r["results"].get("cnn", {}), r["results"].get("snn", {})
-        exp_cnn = [int(np.int16(np.int64(s + 1000 * i) & 0xFFFF)) for i in range(5)]
-        exp_snn = [int(np.int32(np.int64(s + 1000 * i) & 0xFFFFFFFF)) for i in range(5)]
+        exp_cnn = [int(np.int16(np.int64(s + 1000 * i) & 0xFFFF)) for i in range(classes)]
+        exp_snn = [int(np.int32(np.int64(s + 1000 * i) & 0xFFFFFFFF)) for i in range(classes + 4)]
         check(rc == 0 and cnn.get("class_id") == exp_cls and cnn.get("scores") == exp_cnn,
               "infer: CNN class and 16-bit scores from the window the PC sent")
-        check(snn.get("class_id") == exp_cls and snn.get("scores") == exp_snn, "infer: SNN class and 32-bit scores")
+        check(snn.get("class_id") == exp_cls and snn.get("scores") == exp_snn[:classes],
+              "infer: SNN class and 32-bit logits")
         check(r["dfx_us"] == {"cnn": 1234, "snn": 1234}, "infer: one DFX load per model, timing reported")
 
         # "both" ran the SNN last, so it is still loaded: no switch for it
-        rc, out = tool(port, "infer", "--input", str(win), "--models", "snn", ok=False)
+        rc, out = tool(port, "infer", "--input", str(win), "--models", "snn", "--classes", str(classes + 4),
+                       "--json", str(res), ok=False)
         check(rc == 0 and "loaded by DFX" not in out, "infer again with the loaded model: no switch")
+        snn = json.loads(res.read_text())["results"].get("snn", {})
+        check(snn.get("scores") == exp_snn, "infer: SNN logits and all four spike counts")
         rc, out = tool(port, "infer", "--input", str(win), "--models", "cnn", ok=False)
         check(rc == 0 and "CNN loaded by DFX" in out, "infer with the other model: one switch")
 
@@ -191,6 +257,7 @@ def main():
             check(ask(17, struct.pack("<BBH", 1, 5, N) + bytes(100), 901) == 1, "infer with a short body: status 1")
             check(ask(1, bytes(10), 902) == 6, "request of an unknown type: status 6")
             check(ask(16, bytes([9]), 903) == 11, "unknown IMU command: status 11")
+        test_live(port, ctrl, ref["filt"])
     finally:
         for p in procs:
             p.terminate()

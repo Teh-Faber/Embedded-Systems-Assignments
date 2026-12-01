@@ -5,7 +5,7 @@ Bare-metal C for the Zynq PS: the IMU application. The UART protocol is in `../d
 | File | Function |
 |---|---|
 | `ps.h` | Shared types and the API of the modules below |
-| `ps_imu_main.c` | Main loop: IMU commands, streaming of samples, debug inference on windows from the PC, SW1 |
+| `ps_imu_main.c` | Main loop: IMU commands, streaming, PC inference with SW1 low and gyro-triggered inference with SW1 high |
 | `ps_imu.c` | Reads the IMU capture BRAM of the static PL (sequence lock, window copy, stable header reads), capture clear and SW1 over EMIO |
 | `ps_accel.c` | The accelerator: register map, start and poll, model selection with DFX |
 | `ps_dfx.c` | Loads a partial bitstream over PCAP and decouples the partition during the load |
@@ -41,7 +41,7 @@ The PS sends the time of the whole switch to the PC as a type 4 frame before the
 
 ## When the IMU models are exported
 
-1. **Check the register offsets.** Open `x<top>_hw.h` of each IP (`pl/ip/<top>/drivers/<top>_v1_0/src/`) and compare it with `model_registers` in `ps_accel.c`:
+1. **Check the generated headers.** The app reads register offsets and widths from each exported `x<top>_hw.h` in `pl/ip/<top>/drivers/<top>_v1_0/src/`. `LOGITS_OUT_DEPTH` gives the class count in the CNN and includes four extra spike counts in the SNN.
 
    | Field | In the header |
    |---|---|
@@ -50,7 +50,6 @@ The PS sends the time of the whole switch to the PC as a type 4 frame before the
    | `logits` | `..._ADDR_LOGITS_OUT_BASE` |
    | `logit_bits` | `..._WIDTH_LOGITS_OUT`: 16 or 32 |
 
-   The values in the table now are those of the placeholder IPs.
 2. Build both static designs again and export them (`../pl/README.md`). Update the XSA of the platform and do a clean build of the application.
 3. Test with SW1 low:
 
@@ -86,4 +85,4 @@ The PS sends the time of the whole switch to the PC as a type 4 frame before the
 
 ## Status (26 Nov 2026)
 
-Built with Vitis 2026.1 and run on the board with both static designs: `info`, `stream`, `window` and the capture clear work. `record` is tested in the host test only. Not tested on the board yet: debug inference and a DFX switch from the IMU application. The DFX code is the same as in assignment 2, where a switch took about 42 ms. The live inference loop for SW1 high is not written yet.
+The [main README](../README.md) records the board results for the four-class FIR design. The host test also exercises the gyro threshold against a simulated accelerator. The [live guide](../docs/imu_live.md) gives the checks for the five-class build.

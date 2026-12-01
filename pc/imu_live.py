@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""Local dashboard for a PYNQ-Z2's UART stream and gesture inference."""
+
+import argparse
+import asyncio
+from collections import deque
+from contextlib import asynccontextmanager
+import csv
+from dataclasses import dataclass, field
+import io
+import math
+from pathlib import Path
+import queue
+import struct
+import threading
+import time
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+import numpy as np
+import uvicorn
+
+from imu_tool import (
+    Board, BoardError, Stream, COLUMNS, CMD_STREAM_START, CMD_STREAM_STOP,
+    DEFAULT_BAUD, DFX_TIMING, IMU_LIVE_STATE, IMU_RESULT, LIVE_STATE,
+    LIVE_PHASES, LIVE_TRIGGER_GYRO, MODELS, MODEL_MASKS, STATUS_NAMES, decode_result,
+    filter_model,
+)
+from imu_path import REST, MOVE, cumtrapz, motion_bounds, position, smooth, world_acceleration
+
+WEB = Path(__file__).with_name("live")
+CLASS_NAMES = ["Cirkel", "Firkant", "Streg", "Trekant", "Idle"]
+HISTORY = 1600
+BEFORE = 30
+AFTER = 35
+RESULT_TIMEOUT = 7
+
+
+@dataclass
+class Capture:
+    first: int
+    end: int
+    trigger: int
+    source: str
+    mask: int
+    ident: int | None = None
+    phase: str = "capturing"
+    error: str = ""
+    deadline: float = 0.0
+    rows: list = field(default_factory=list)
+    results: dict = field(default_factory=dict)
+    dfx: dict = field(default_factory=dict)
+    path: dict | None = None
+    accepting_rows: bool = True
+
+    def append(self, rows):
+        lower = self.rows[-1][0] + 1 if self.rows else self.first - BEFORE
+        if self.accepting_rows:
+            self.rows.extend(row for row in rows if lower <= row[0] < self.end + AFTER)
+
+    def window(self):
+        return [row for row in self.rows if self.first <= row[0] < self.end]
+
+    def display(self):
+        count = len(self.window())
+        return {
+            "first": self.first, "end": self.end, "trigger": self.trigger,
+            "source": self.source, "phase": self.phase, "error": self.error,
+            "count": count, "size": self.end - self.first,
+            "results": self.results.copy(), "dfx": self.dfx.copy(), "path": self.path,
+            "exportable": self.phase == "done" and count == self.end - self.first,
+        }
+
+
+def estimate_path(capture, imu):
+    """Approximate live path, with endpoint correction when we see rest."""
+    data = np.asarray(capture.rows)
+    if len(data) < 3 or np.any(np.diff(data[:, 0]) != 1):
+        return None
+    t = data[:, 1] * 1e-6
+    if np.any(np.diff(t) <= 0):
+        return None
+    first, end = data[:, 0].searchsorted([capture.first, capture.end])
+    if end - first < 3:
+        return None
+    f_g = data[:, 8:11] * (imu["accel_mg_per_lsb"] * 1e-3)
+    w_dps = data[:, 11:14] * (imu["gyro_mdps_per_lsb"] * 1e-3)
+    rest = slice(max(0, first - 20), max(1, first))
+    w_dps -= np.median(w_dps[rest], axis=0)
+    g_rest = np.median(np.linalg.norm(f_g[rest], axis=1))
+    if g_rest < 0.2:
+        return None
+    w_rad = np.deg2rad(w_dps)
+    a, b = first, end - 1
+    corrected = False
+    if capture.phase == "done":
+        fs = 1 / np.median(np.diff(t))
+        score = smooth(np.linalg.norm(w_dps, axis=1)
+                       + 100 * np.abs(np.linalg.norm(f_g, axis=1) - g_rest), int(fs * 0.15))
+        if np.any(score[first:end] > MOVE):
+            start, stop = motion_bounds(score, first, end - 1, fs)
+            if score[start] <= REST and score[stop] <= REST and stop - start >= 2:
+                a, b, corrected = start, stop, True
+    if np.linalg.norm(f_g[max(0, a - 10):a + 1].mean(axis=0)) < 0.2:
+        return None
+    acc, tt = world_acceleration(t, f_g, w_rad, a, b)
+
+    def points(p):
+        return np.round(p * 100, 2).tolist()
+
+    if corrected:
+        return {"points": points(position(acc, tt, False)),
+                "closed": points(position(acc, tt, True)), "corrected": True}
+    return {"points": points(cumtrapz(cumtrapz(acc, tt), tt)), "closed": None, "corrected": False}
+
+
+class LiveMonitor:
+    """A single worker owns COM3 while browser clients read snapshots."""
+
+    def __init__(self, port, baud):
+        self.port = port
+        self.baud = baud
+        self.imu = filter_model.load()["imu"]
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self.run, name="imu-uart", daemon=True)
+        self.requests = queue.Queue(maxsize=8)
+        self.history = deque(maxlen=HISTORY)
+        self.epoch = 0
+        self.info = {}
+        self.connected = False
+        self.error = ""
+        self.capture = None
+        self.settings = {"model": "cnn", "high": 60, "low": 30, "pre": 20}
+        self.lost = 0
+
+    def snapshot(self, after, epoch, inspect=False):
+        with self.lock:
+            if epoch != self.epoch:
+                after = -1
+            return {
+                "epoch": self.epoch, "samples": [row for row in self.history if row[0] > after],
+                "info": self.info.copy(), "connected": self.connected, "error": self.error,
+                "capture": self.capture.display() if self.capture else None,
+                "window_rows": self.capture.rows.copy() if inspect and self.capture else [],
+                "settings": self.settings.copy(), "lost": self.lost, "port": self.port,
+                "imu": self.imu, "classes": CLASS_NAMES[:self.info.get("n_classes", 4)],
+            }
+
+    def window_csv(self):
+        with self.lock:
+            capture = self.capture
+            if capture is None or capture.phase != "done":
+                return None
+            rows = capture.window()
+            if len(rows) != capture.end - capture.first:
+                return None
+        out = io.StringIO(newline="")
+        writer = csv.writer(out)
+        writer.writerow(COLUMNS)
+        writer.writerows(rows)
+        return out.getvalue()
+
+    def ingest(self, rows, lost):
+        with self.lock:
+            for row in rows:
+                if self.history and row[0] <= self.history[-1][0]:
+                    self.history.clear()
+                    self.epoch += 1
+                    if self.capture:
+                        self.capture.accepting_rows = False
+                        if self.capture.phase == "capturing":
+                            self.capture.phase = "error"
+                            self.capture.error = "Sampletælleren blev nulstillet."
+                self.history.append(row)
+            self.lost = lost
+            if self.capture:
+                self.capture.append(rows)
+
+    def read_live_events(self, board):
+        while True:
+            try:
+                kind, ident, body = board.live_events.get_nowait()
+            except queue.Empty:
+                return
+            with self.lock:
+                if kind == IMU_LIVE_STATE:
+                    state, status, mask, trigger_mode, first, end, trigger = LIVE_STATE.unpack(body)
+                    phase = LIVE_PHASES[state]
+                    self.info["sw1"] = int(phase != "off")
+                    if phase in ("off", "ready") or trigger_mode != LIVE_TRIGGER_GYRO:
+                        continue
+                    if self.capture is None or self.capture.ident != ident:
+                        self.capture = Capture(first, end, trigger, "gyro", mask, ident)
+                        self.capture.append(self.history)
+                        self.error = ""
+                    self.capture.phase = phase
+                    self.capture.error = STATUS_NAMES.get(status, str(status)) if status else ""
+                elif self.capture is not None and ident == self.capture.ident:
+                    if kind == IMU_RESULT:
+                        model, result = decode_result(body)
+                        self.capture.results[model] = result
+                    elif kind == DFX_TIMING:
+                        model, duration = struct.unpack("<BI", body)
+                        self.capture.dfx[MODELS[model]] = duration
+
+    def settings_on_board(self, board, settings):
+        high, low = (round(settings[key] * 1000 / self.imu["gyro_mdps_per_lsb"])
+                     for key in ("high", "low"))
+        pre = settings["pre"]
+        if not (0 < low < high <= 32767 and 0 <= pre <= self.info["n_samples"] - 3):
+            raise ValueError("Vælg to gyrotærskler med lav < høj og et kortere forløb før triggeren.")
+        if self.info["app_version"] >= 2:
+            board.configure_live(MODEL_MASKS[settings["model"]], high, low, pre)
+
+    def handle_request(self, board, request):
+        if request["action"] == "start":
+            info = board.info()
+            if info["sw1"]:
+                raise BoardError("Sæt SW1 lav for at starte fra pc'en.")
+            if not info["imu_ok"]:
+                raise BoardError("Kontrollér IMU-forbindelsen.")
+            with self.lock:
+                if self.capture and self.capture.phase in ("capturing", "running"):
+                    return
+                first, size = info["count"], info["n_samples"]
+                deadline = time.monotonic() + 2 * size / max(1, info["odr_hz"]) + 3
+                self.info = info
+                self.capture = Capture(first, first + size, first, "pc",
+                                       MODEL_MASKS[self.settings["model"]], deadline=deadline)
+                self.capture.append(self.history)
+                self.error = ""
+        elif request["action"] == "settings":
+            settings = {key: request[key] for key in self.settings}
+            if (not isinstance(settings["model"], str) or settings["model"] not in MODEL_MASKS
+                    or not all(isinstance(settings[key], (float, int)) and math.isfinite(settings[key])
+                               for key in ("high", "low", "pre"))
+                    or not isinstance(settings["pre"], int)):
+                raise ValueError("Ugyldige triggerindstillinger.")
+            self.settings_on_board(board, settings)
+            with self.lock:
+                self.settings = settings
+                self.error = ""
+
+    def infer_from_pc(self, board):
+        with self.lock:
+            capture = self.capture
+            if capture is None or capture.source != "pc" or capture.phase != "capturing":
+                return
+            if not self.history or self.history[-1][0] < capture.end - 1:
+                if time.monotonic() >= capture.deadline:
+                    capture.phase, capture.error = "error", "Tiden løb ud under optagelsen."
+                return
+            rows = capture.window()
+            if len(rows) != capture.end - capture.first:
+                capture.phase, capture.error = "error", "Vinduet mangler UART-samples. Prøv igen."
+                return
+            capture.phase = "running"
+            n_classes = self.info["n_classes"]
+        try:
+            results, dfx = board.infer(np.asarray([row[8:14] for row in rows], dtype=np.int16),
+                                       capture.mask, n_classes, timeout=RESULT_TIMEOUT)
+            with self.lock:
+                capture.results, capture.dfx = results, dfx
+                capture.phase = "error" if any(r["status"] for r in results.values()) else "done"
+                if capture.phase == "error":
+                    capture.error = "En model returnerede en fejl."
+        except BoardError as exc:
+            with self.lock:
+                capture.phase, capture.error = "error", str(exc)
+
+    def run(self):
+        board = None
+        try:
+            board = Board(self.port, self.baud)
+            info = board.info()
+            with self.lock:
+                self.info = info
+            if info["app_version"] >= 2 and info["imu_ready"]:
+                self.settings_on_board(board, self.settings)
+            board.command(CMD_STREAM_START, 0)
+            stream = Stream(board)
+            with self.lock:
+                self.connected = True
+            next_info = next_path = 0.0
+            path_version = None
+            while not self.stop.is_set():
+                previous = len(stream.rows)
+                stream.pump(0.02)
+                self.ingest(stream.rows[previous:], stream.lost)
+                del stream.rows[:-1]
+                stream.gaps.clear()
+                self.read_live_events(board)
+                try:
+                    request = self.requests.get_nowait()
+                    self.handle_request(board, request)
+                except queue.Empty:
+                    pass
+                except (BoardError, ValueError, KeyError) as exc:
+                    with self.lock:
+                        self.error = str(exc)
+                self.infer_from_pc(board)
+                now = time.monotonic()
+                if now >= next_info:
+                    info = board.info()
+                    with self.lock:
+                        self.info = info
+                    next_info = now + 1
+                capture = self.capture
+                if capture and now >= next_path:
+                    version = (self.epoch, capture.first, capture.source, capture.ident, capture.phase, len(capture.rows))
+                    if version != path_version:
+                        path = estimate_path(capture, self.imu)
+                        with self.lock:
+                            capture.path = path
+                        path_version = version
+                    next_path = now + 0.12
+        except (BoardError, OSError, struct.error) as exc:
+            with self.lock:
+                self.error = str(exc)
+        finally:
+            if board is not None:
+                try:
+                    board.command(CMD_STREAM_STOP, timeout=0.5)
+                except (BoardError, OSError):
+                    pass
+                finally:
+                    board.close()
+            with self.lock:
+                self.connected = False
+
+
+def create_app(monitor, http_port):
+    @asynccontextmanager
+    async def lifespan(app):
+        monitor.thread.start()
+        try:
+            yield
+        finally:
+            monitor.stop.set()
+            await asyncio.to_thread(monitor.thread.join, RESULT_TIMEOUT * 2 + 3)
+
+    app = FastAPI(lifespan=lifespan)
+    app.mount("/assets", StaticFiles(directory=WEB), name="assets")
+
+    @app.get("/")
+    def home():
+        return FileResponse(WEB / "index.html")
+
+    @app.get("/window.csv")
+    def window_csv():
+        data = monitor.window_csv()
+        if data is None:
+            return Response("Der er endnu intet fuldt vindue.", status_code=409)
+        return Response(data, media_type="text/csv",
+                        headers={"Content-Disposition": 'attachment; filename="live_window.csv"'})
+
+    @app.websocket("/ws")
+    async def websocket(ws: WebSocket):
+        origin = ws.headers.get("origin")
+        if origin is not None and origin not in (f"http://127.0.0.1:{http_port}", f"http://localhost:{http_port}"):
+            await ws.close(code=1008)
+            return
+        await ws.accept()
+        try:
+            while True:
+                request = await ws.receive_json()
+                if not isinstance(request, dict):
+                    await ws.close(code=1003)
+                    return
+                action = request.get("action")
+                if action in ("start", "settings"):
+                    try:
+                        monitor.requests.put_nowait(request)
+                    except queue.Full:
+                        pass
+                await ws.send_json(monitor.snapshot(
+                    int(request.get("after", -1)), int(request.get("epoch", -1)), request.get("inspect") is True
+                ))
+        except (WebSocketDisconnect, ValueError, TypeError):
+            return
+
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", default="COM3")
+    parser.add_argument("--baud", type=int, default=DEFAULT_BAUD)
+    parser.add_argument("--http-port", type=int, default=8000)
+    args = parser.parse_args()
+    monitor = LiveMonitor(args.port, args.baud)
+    uvicorn.run(create_app(monitor, args.http_port), host="127.0.0.1", port=args.http_port)
+
+
+if __name__ == "__main__":
+    main()

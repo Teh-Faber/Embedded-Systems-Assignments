@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import copy
+import hashlib
 import sys
 import shutil
 import argparse
@@ -13,16 +14,48 @@ import csv
 # Command line: which filter the data gets, and the training seed
 #   python snn_mlp.py --filter iir --seed 1
 _ap = argparse.ArgumentParser(description="Train the IMU SNN")
-_ap.add_argument("--filter", choices=["raw", "fir", "iir"], default="fir",
+_ap.add_argument("--filter", choices=["raw", "fir", "iir"],
                  help="input data: raw, or filtered like the board (default fir)")
-_ap.add_argument("--seed", type=int, default=42, help="training seed (the data split is fixed)")
+_ap.add_argument("--seed", type=int, help="training seed (default 42, data split stays fixed)")
 _ap.add_argument("--no-augment", action="store_true", help="train on the real windows only")
+_ap.add_argument("--delta-threshold", type=float, help="threshold as a multiple of training std (default 0.5)")
+_ap.add_argument("--beta", type=float, help="LIF leak factor (default 0.9)")
+_ap.add_argument("--lr", type=float, help="Adam learning rate (default 0.001)")
+_ap.add_argument("--epochs", type=int, help="number of training epochs (default 100)")
+_ap.add_argument("--data-root", "--data-dir", type=Path, help="folder containing the class folders (default data/imu)")
+_ap.add_argument("--include-idle", action="store_true", help="train idle as class 4")
+_split = _ap.add_mutually_exclusive_group()
+_split.add_argument("--split-by-run", action="store_true", help="keep every recording run in one split")
+_split.add_argument("--split-manifest", type=Path, help="take,group,split CSV for all five classes including idle")
+_ap.add_argument("--output-dir", type=Path, help="new folder for this run's artifacts")
+_mode = _ap.add_mutually_exclusive_group()
+_mode.add_argument("--validation-only", action="store_true", help="select and save a checkpoint using train/val")
+_mode.add_argument("--evaluate-checkpoint", type=Path, help="evaluate an already selected checkpoint on test")
 ARGS = _ap.parse_args()
+
+if ARGS.validation_only and not ARGS.split_manifest:
+    _ap.error("--validation-only requires a five-class --split-manifest")
+if (ARGS.split_manifest or ARGS.evaluate_checkpoint) and not ARGS.output_dir:
+    _ap.error("--split-manifest and --evaluate-checkpoint require a separate --output-dir")
+if ARGS.evaluate_checkpoint and (ARGS.split_manifest or ARGS.split_by_run or ARGS.include_idle
+                                 or ARGS.no_augment or any(
+    getattr(ARGS, key) is not None for key in ("filter", "seed", "delta_threshold", "beta", "lr", "epochs")
+)):
+    _ap.error("--evaluate-checkpoint takes the settings and split from the checkpoint")
+for key in ("delta_threshold", "lr"):
+    value = getattr(ARGS, key)
+    if value is not None and (not np.isfinite(value) or value <= 0):
+        _ap.error(f"--{key.replace('_', '-')} must be finite and positive")
+if ARGS.beta is not None and not 0 <= ARGS.beta <= 1:
+    _ap.error("--beta must be between 0 and 1")
+if ARGS.epochs is not None and ARGS.epochs < 1:
+    _ap.error("--epochs must be positive")
+if ARGS.seed is not None and not 0 <= ARGS.seed < 2**32:
+    _ap.error("--seed must fit in uint32")
 
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
-from sklearn.model_selection import train_test_split
 
 import snntorch as snn
 from snntorch import surrogate
@@ -32,31 +65,54 @@ from tqdm import tqdm
 # Recordings from pc/imu_tool.py, in <repo>/data/imu (same convention as the rest of the repo).
 # Expected layout: data/imu/<class>/<class>_NNN.csv (the runs/ subfolders are not used)
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ROOT = REPO_ROOT / "data" / "imu"
+sys.path.insert(0, str(REPO_ROOT / "filters"))
+from filter_model import load as load_filter_design  # noqa: E402
+from split_manifest import read_split_manifest  # noqa: E402
+from take_loader import GESTURE_CLASSES, IDLE_CLASSES, augment_windows, load_manifest_takes, split_takes  # noqa: E402
 
-# Order = class index. Same list as cnn/train_cnn.py. Add "idle" once it is recorded.
-CLASS_FOLDERS = [
-    "circle",
-    "square",
-    "stroke",
-    "triangle",
-]
+WINDOW = load_filter_design()["n_samples"]
+CHECKPOINT = None
+if ARGS.evaluate_checkpoint:
+    CHECKPOINT = torch.load(ARGS.evaluate_checkpoint, map_location="cpu", weights_only=True)
+    required = {
+        "run_settings", "split_ids", "data_sha256", "data_root",
+        "best_epoch", "best_val_acc", "delta_threshold_raw", "model_state_dict",
+        "class_folders", "model_type", "window", "T",
+    }
+    if not isinstance(CHECKPOINT, dict) or not required.issubset(CHECKPOINT):
+        _ap.error("use a checkpoint from the grouped training flow")
+    if CHECKPOINT["class_folders"] != list(IDLE_CLASSES):
+        _ap.error("the selected checkpoint must include idle as class 4")
+    if CHECKPOINT["model_type"] != "snn" or CHECKPOINT["window"] != WINDOW or CHECKPOINT["T"] != WINDOW:
+        _ap.error(f"the selected checkpoint must be a {WINDOW}-step IMU SNN")
+
+SETTINGS = CHECKPOINT["run_settings"] if CHECKPOINT is not None else {
+    "filter": ARGS.filter if ARGS.filter is not None else "fir",
+    "seed": ARGS.seed if ARGS.seed is not None else 42,
+    "delta_threshold": ARGS.delta_threshold if ARGS.delta_threshold is not None else 0.5,
+    "beta": ARGS.beta if ARGS.beta is not None else 0.9,
+    "lr": ARGS.lr if ARGS.lr is not None else 1e-3,
+    "epochs": ARGS.epochs if ARGS.epochs is not None else 100,
+    "augment": not ARGS.no_augment,
+}
+default_root = Path(CHECKPOINT["data_root"]) if CHECKPOINT is not None else REPO_ROOT / "data" / "imu"
+ROOT = (ARGS.data_root or default_root).resolve()
+
+# Order = class index. Grouped experiments add idle after the four original labels.
+INCLUDE_IDLE = ARGS.include_idle or ARGS.split_manifest is not None or CHECKPOINT is not None
+CLASS_FOLDERS = list(IDLE_CLASSES if INCLUDE_IDLE else GESTURE_CLASSES)
 
 # Input filter (--filter): raw, fir or iir. FIR/IIR are made from the raw run
 # streams by filters/take_loader.py, bit-exact with the board's filters. Same as the CNN.
-FILTER = ARGS.filter
+FILTER = SETTINGS["filter"]
 CHANNELS = [f"{FILTER}_{c}" for c in ["a_x", "a_y", "a_z", "g_x", "g_y", "g_z"]]
 N_CH = len(CHANNELS)
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "filters"))
-from take_loader import load_class_takes, augment_windows  # noqa: E402
-
-WINDOW = 200            # samples per window (static PL window, about 2 s at 97.6 Hz)
 STRIDE = 10             # window step inside a take (validation, test, and training without augmentation)
 
 # Augmentation of the training split (--no-augment turns it off), same as the CNN:
 # denser windows (AUG_STRIDE) and each training window scaled and with noise added.
-AUGMENT = not ARGS.no_augment
+AUGMENT = SETTINGS["augment"]
 AUG_STRIDE = 2
 AUG_SCALE = 0.10        # movement around the window mean scaled by 1 +- 10 % per channel
 AUG_NOISE = 0.02        # Gaussian noise, 2 % of the channel's std
@@ -67,16 +123,17 @@ T = WINDOW              # one SNN time step per IMU sample
 
 # Delta (send-on-delta) encoding: one ON and one OFF input neuron per channel.
 # Threshold in units of the channel's training-set std; converted to raw sensor units.
-DELTA_THRESHOLD = 0.5
+DELTA_THRESHOLD = SETTINGS["delta_threshold"]
+BETA = SETTINGS["beta"]
 N_FEATURES = 2 * N_CH
 
 MODEL_TYPE = "snn"
 
 SUBSET_SIZE = 1000000000
 BATCH_SIZE = 32
-EPOCHS = 100 # upper limit. it keeps best 
-LR = 1e-3
-SEED = ARGS.seed          # training seed
+EPOCHS = SETTINGS["epochs"]
+LR = SETTINGS["lr"]
+SEED = SETTINGS["seed"]  # training seed
 SPLIT_SEED = 42           # the split must not change with the seed, and must match train_cnn.py
 
 SPIKE_PENALTY_WEIGHT = 1e-5
@@ -84,7 +141,9 @@ EARLY_EXIT_CONFIDENCE = 0.70
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-OUT_DIR = Path(__file__).resolve().parent / "snn_mlp_model"  # next to this script
+OUT_DIR = ARGS.output_dir or Path(__file__).resolve().parent / "snn_mlp_model"
+if ARGS.output_dir:
+    OUT_DIR.mkdir(parents=True, exist_ok=False)
 
 MODELS_DIR = OUT_DIR / "models"
 PLOTS_DIR = OUT_DIR / "plots"
@@ -92,7 +151,7 @@ REPORTS_DIR = OUT_DIR / "reports"
 
 # Every run is also copied to results/snn_<filter>_s<seed>/train (OUT_DIR is
 # overwritten by the next run; the HLS IP builds from it)
-CONFIG = f"snn_{FILTER}_s{SEED}" + ("" if AUGMENT else "_noaug")
+CONFIG = f"snn_{FILTER}_s{SEED}" + ("" if AUGMENT else "_noaug") + ("_idle" if INCLUDE_IDLE else "")
 RESULTS_DIR = REPO_ROOT / "results" / CONFIG
 
 for d in [MODELS_DIR, PLOTS_DIR, REPORTS_DIR]:
@@ -137,29 +196,27 @@ def load_and_split_takes():
     """Load every take and split per class into train/val/test BEFORE windowing.
     Same split seed and order as the CNN, so both models get the same takes.
     Returns {split: [(array, label, filename), ...]}."""
-    rng = np.random.RandomState(SPLIT_SEED)
-    splits = {"train": [], "val": [], "test": []}
+    if CHECKPOINT is not None:
+        return load_manifest_takes(ROOT, CLASS_FOLDERS, FILTER, WINDOW, CHECKPOINT["split_ids"])
+    if ARGS.split_manifest:
+        split_ids = read_split_manifest(ARGS.split_manifest, CLASS_FOLDERS)
+        return load_manifest_takes(ROOT, CLASS_FOLDERS, FILTER, WINDOW, split_ids)
+    return split_takes(ROOT, CLASS_FOLDERS, FILTER, WINDOW, VAL_FRAC, TEST_FRAC,
+                       SPLIT_SEED, ARGS.split_by_run)
 
-    for label, cname in enumerate(CLASS_FOLDERS):
-        d = ROOT / cname
-        if not d.is_dir():
-            print(f"[WARN] Missing folder: {d}")
-            continue
 
-        # Takes only, not runs/stream.csv; filtered with FILTER (int32 raw sensor units)
-        takes = [(t["data"], label, t["name"]) for t in load_class_takes(ROOT, cname, FILTER)]
-        takes = [t for t in takes if t[0].shape[0] >= WINDOW]   # too short -> no window
-        order = rng.permutation(len(takes))
-
-        n_test = int(round(TEST_FRAC * len(takes)))
-        n_val = int(round(VAL_FRAC * len(takes)))
-        splits["test"] += [takes[i] for i in order[:n_test]]
-        splits["val"] += [takes[i] for i in order[n_test:n_test + n_val]]
-        splits["train"] += [takes[i] for i in order[n_test + n_val:]]
-        print(f"[LOAD] {cname}: {len(takes)} takes -> "
-              f"train {len(order) - n_test - n_val}, val {n_val}, test {n_test}")
-
-    return splits
+def split_snapshot(takes):
+    """Record the take IDs and fingerprint the filtered inputs in split order."""
+    digest = hashlib.sha256()
+    split_ids = {}
+    for split, items in takes.items():
+        split_ids[split] = []
+        for data, label, name in items:
+            take_id = f"{CLASS_FOLDERS[label]}/{name}"
+            split_ids[split].append(take_id)
+            digest.update(f"{split}:{take_id}:{len(data)}\n".encode())
+            digest.update(np.asarray(data, dtype="<i4").tobytes())
+    return split_ids, digest.hexdigest()
 
 
 def make_windows(takes, stride=STRIDE, augment=False):
@@ -436,7 +493,11 @@ def export_fpga_weights(model, save_dir, th_int, scale=128):
     save_dir.mkdir(parents=True, exist_ok=True)
 
     def q_int16(arr):
-        return np.round(arr * scale).astype(np.int16)
+        quantized = np.round(arr * scale)
+        limits = np.iinfo(np.int16)
+        if not np.all(np.isfinite(quantized)) or np.any((quantized < limits.min) | (quantized > limits.max)):
+            raise ValueError("Selected weights do not fit in the FPGA's int16 format")
+        return quantized.astype(np.int16)
 
     if MODEL_TYPE == "snn":
         layers = {
@@ -468,6 +529,7 @@ def export_fpga_weights(model, save_dir, th_int, scale=128):
         f.write("#define FPGA_WEIGHTS_H\n\n")
         f.write("#include <stdint.h>\n\n")
         f.write(f"#define WEIGHT_SCALE {scale}\n")
+        f.write(f"#define SNN_BETA_Q15 {round(BETA * (1 << 15))}\n")
         f.write(f"#define T_STEPS {T}\n")
         f.write(f"#define WINDOW {WINDOW}\n")
         f.write(f"#define N_CH {N_CH}\n")
@@ -504,6 +566,44 @@ def export_fpga_weights(model, save_dir, th_int, scale=128):
     print("Saved FPGA C header:", header_path)
 
 
+def write_run_info(th_int):
+    with open(OUT_DIR / "run_info.txt", "w") as f:
+        f.write(f"root={ROOT}\n")
+        f.write(f"classes={CLASS_FOLDERS}\n")
+        f.write(f"include_idle={INCLUDE_IDLE}\n")
+        f.write(f"channels={CHANNELS}\n")
+        f.write(f"filter={FILTER}\n")
+        f.write(f"window={WINDOW} stride={STRIDE}\n")
+        f.write(f"augment={AUGMENT} aug_stride={AUG_STRIDE} aug_scale={AUG_SCALE} aug_noise={AUG_NOISE}\n")
+        if ARGS.split_manifest or CHECKPOINT is not None:
+            f.write("splits=grouped takes, see reports/split.json\n")
+        else:
+            f.write(f"splits=per class by {'run' if ARGS.split_by_run else 'take'}, "
+                    f"val={VAL_FRAC} test={TEST_FRAC}, seed={SPLIT_SEED}\n")
+        f.write(f"torch={torch.__version__}\n")
+        f.write(f"T={T}\n")
+        f.write(f"delta_threshold_std={DELTA_THRESHOLD}\n")
+        f.write(f"delta_threshold_raw={[int(v) for v in th_int]}\n")
+        f.write(f"beta={BETA}\n")
+        f.write(f"n_features_per_timestep={N_FEATURES}\n")
+        f.write(f"input_shape=[{T}, {N_FEATURES}]\n")
+        f.write(f"model_type={MODEL_TYPE}\n")
+        f.write(f"feature_type={FEATURE_TYPE_NAME}\n")
+        f.write(f"subset_size={SUBSET_SIZE}\n")
+        f.write(f"batch_size={BATCH_SIZE}\n")
+        f.write(f"epochs={EPOCHS}\n")
+        f.write(f"lr={LR}\n")
+        f.write(f"seed={SEED}\n")
+        f.write(f"architecture={ARCHITECTURE_NAME}\n")
+        f.write(f"spike_penalty_weight={SPIKE_PENALTY_WEIGHT}\n")
+        f.write(f"early_exit_confidence={EARLY_EXIT_CONFIDENCE}\n")
+        f.write("validation_early_exit=False\n")
+        f.write(f"device={DEVICE}\n")
+        f.write("output_lif_layer=True\n")
+        f.write("loss_output=mean_lif3_membrane_potential\n")
+        f.write("spike_penalty_layers=lif1,lif2,lif3\n")
+
+
 def save_outputs(
     model,
     optimizer,
@@ -512,12 +612,14 @@ def save_outputs(
     train_losses,
     avg_val_steps_list,
     th_int,
+    selection,
 ):
     history = {
         "model_type": MODEL_TYPE,
         "feature_type": FEATURE_TYPE_NAME,
         "channels": CHANNELS,
         "delta_threshold_std": DELTA_THRESHOLD,
+        "beta": BETA,
         "delta_threshold_raw": [int(v) for v in th_int],
         "n_features_per_timestep": N_FEATURES,
         "input_shape": [T, N_FEATURES],
@@ -530,7 +632,7 @@ def save_outputs(
         "spike_penalty_weight": SPIKE_PENALTY_WEIGHT,
         "early_exit_confidence": EARLY_EXIT_CONFIDENCE,
         "output_lif_layer": True,
-        "loss_output": "final_lif3_membrane_potential",
+        "loss_output": "mean_lif3_membrane_potential",
         "spike_penalty_layers": ["lif1", "lif2", "lif3"],
     }
 
@@ -555,35 +657,7 @@ def save_outputs(
         ):
             writer.writerow([i, loss, ta, va, steps])
 
-    with open(OUT_DIR / "run_info.txt", "w") as f:
-        f.write(f"root={ROOT}\n")
-        f.write(f"classes={CLASS_FOLDERS}\n")
-        f.write(f"channels={CHANNELS}\n")
-        f.write(f"filter={FILTER}\n")
-        f.write(f"window={WINDOW} stride={STRIDE}\n")
-        f.write(f"augment={AUGMENT} aug_stride={AUG_STRIDE} aug_scale={AUG_SCALE} aug_noise={AUG_NOISE}\n")
-        f.write(f"splits=per class by take, val={VAL_FRAC} test={TEST_FRAC}, seed={SPLIT_SEED}\n")
-        f.write(f"torch={torch.__version__}\n")
-        f.write(f"T={T}\n")
-        f.write(f"delta_threshold_std={DELTA_THRESHOLD}\n")
-        f.write(f"delta_threshold_raw={[int(v) for v in th_int]}\n")
-        f.write(f"n_features_per_timestep={N_FEATURES}\n")
-        f.write(f"input_shape=[{T}, {N_FEATURES}]\n")
-        f.write(f"model_type={MODEL_TYPE}\n")
-        f.write(f"feature_type={FEATURE_TYPE_NAME}\n")
-        f.write(f"subset_size={SUBSET_SIZE}\n")
-        f.write(f"batch_size={BATCH_SIZE}\n")
-        f.write(f"epochs={EPOCHS}\n")
-        f.write(f"lr={LR}\n")
-        f.write(f"seed={SEED}\n")
-        f.write(f"architecture={ARCHITECTURE_NAME}\n")
-        f.write(f"spike_penalty_weight={SPIKE_PENALTY_WEIGHT}\n")
-        f.write(f"early_exit_confidence={EARLY_EXIT_CONFIDENCE}\n")
-        f.write(f"device={DEVICE}\n")
-        f.write("output_lif_layer=True\n")
-        f.write("loss_output=final_lif3_membrane_potential\n")
-        f.write("spike_penalty_layers=lif1,lif2,lif3\n")
-
+    write_run_info(th_int)
     torch.save(
         model.state_dict(),
         MODELS_DIR / "snn_mlp_dict.pt",
@@ -593,6 +667,9 @@ def save_outputs(
         {
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
+            "run_settings": SETTINGS,
+            "data_root": str(ROOT),
+            **selection,
             "class_folders": CLASS_FOLDERS,
             "model_type": MODEL_TYPE,
             "feature_type": FEATURE_TYPE_NAME,
@@ -610,20 +687,24 @@ def save_outputs(
             "train_losses": train_losses,
             "avg_val_steps": avg_val_steps_list,
             "output_lif_layer": True,
-            "loss_output": "final_lif3_membrane_potential",
+            "loss_output": "mean_lif3_membrane_potential",
             "spike_penalty_layers": ["lif1", "lif2", "lif3"],
         },
         MODELS_DIR / "snn_mlp_checkpoint.pt",
     )
 
-    export_fpga_weights(
-        model=model,
-        save_dir=MODELS_DIR / "fpga_export",
-        th_int=th_int,
-        scale=128,
-    )
+    if not ARGS.validation_only:
+        export_fpga_weights(model, MODELS_DIR / "fpga_export", th_int)
 
     print("\nSaved outputs to:", OUT_DIR)
+
+
+def make_model():
+    if MODEL_TYPE == "snn":
+        return CableSNNMLP(input_size=N_FEATURES, num_classes=len(CLASS_FOLDERS), beta=BETA).to(DEVICE)
+    if MODEL_TYPE == "mlp":
+        return CableMLP(input_size=N_FEATURES * T, num_classes=len(CLASS_FOLDERS)).to(DEVICE)
+    raise ValueError("MODEL_TYPE must be 'snn' or 'mlp'")
 
 
 def train():
@@ -634,29 +715,45 @@ def train():
     takes = load_and_split_takes()
     if min(len(t) for t in takes.values()) == 0:
         raise RuntimeError(f"Empty split. Check that {ROOT} has the class folders with take CSVs.")
-    with open(REPORTS_DIR / "split.json", "w") as f:
-        json.dump({k: [t[2] for t in v] for k, v in takes.items()}, f, indent=2)
+    split_ids, data_sha256 = split_snapshot(takes)
+    (REPORTS_DIR / "split.json").write_text(json.dumps(split_ids, indent=2) + "\n")
+    if ARGS.split_manifest:
+        shutil.copyfile(ARGS.split_manifest, REPORTS_DIR / "split_manifest.csv")
+
+    if CHECKPOINT is not None:
+        if data_sha256 != CHECKPOINT["data_sha256"]:
+            raise ValueError("Recorded inputs differ from the selected checkpoint's data snapshot")
+        th_int = np.asarray(CHECKPOINT["delta_threshold_raw"], dtype=np.int32)
+        model = make_model()
+        model.load_state_dict(CHECKPOINT["model_state_dict"])
+        save_test_results(model, make_windows(takes["test"]), th_int,
+                          CHECKPOINT["best_epoch"], CHECKPOINT["best_val_acc"])
+        write_run_info(th_int)
+        torch.save(model.state_dict(), MODELS_DIR / "snn_mlp_dict.pt")
+        shutil.copyfile(ARGS.evaluate_checkpoint, MODELS_DIR / "snn_mlp_checkpoint.pt")
+        export_fpga_weights(model, MODELS_DIR / "fpga_export", th_int)
+        return
 
     # Encoder thresholds from the training takes only (raw units, integer for the HLS)
     train_samples = np.concatenate([t[0] for t in takes["train"]], axis=0)
     ch_std = train_samples.astype(np.float64).std(axis=0)
-    th_int = np.maximum(1, np.round(DELTA_THRESHOLD * ch_std)).astype(np.int32)
+    thresholds = np.maximum(1, np.round(DELTA_THRESHOLD * ch_std))
+    if not np.all(np.isfinite(thresholds)) or np.any(thresholds > np.iinfo(np.int16).max):
+        raise ValueError("Encoder thresholds must fit in the FPGA's positive int16 format")
+    th_int = thresholds.astype(np.int32)
     print("Delta thresholds (raw units):", dict(zip(CHANNELS, th_int.tolist())))
 
     win_train = make_windows(takes["train"], AUG_STRIDE if AUGMENT else STRIDE, AUGMENT)
     print(f"Training windows: {len(win_train[0])} ({'augmented' if AUGMENT else 'real only'})")
     win_val = make_windows(takes["val"])
-    win_test = make_windows(takes["test"])
-
-    visualize_one_window_per_class(*win_train, th_int)
+    if not ARGS.validation_only:
+        visualize_one_window_per_class(*win_train, th_int)
 
     print("Train samples:", len(win_train[0]))
     print("Val samples:", len(win_val[0]))
-    print("Test samples:", len(win_test[0]))
 
     train_set = CachedFeatureDataset(*win_train, th_int, name="train")
     val_set = CachedFeatureDataset(*win_val, th_int, name="val")
-    test_set = CachedFeatureDataset(*win_test, th_int, name="test")
     print(f"Input spikes per window (train): {train_set.X.sum(axis=(1, 2)).mean():.1f} "
           f"of {T * N_FEATURES} possible")
 
@@ -676,21 +773,7 @@ def train():
         pin_memory=True,
     )
 
-    if MODEL_TYPE == "snn":
-        model = CableSNNMLP(
-            input_size=N_FEATURES,
-            num_classes=len(CLASS_FOLDERS),
-        ).to(DEVICE)
-
-    elif MODEL_TYPE == "mlp":
-        model = CableMLP(
-            input_size=N_FEATURES * T,
-            num_classes=len(CLASS_FOLDERS),
-        ).to(DEVICE)
-
-    else:
-        raise ValueError("MODEL_TYPE must be 'snn' or 'mlp'")
-
+    model = make_model()
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
     criterion = nn.CrossEntropyLoss()
 
@@ -703,6 +786,7 @@ def train():
     best_val_acc = -1.0
     best_epoch = 0
     best_state = None
+    best_optimizer_state = None
 
     for epoch in range(EPOCHS):
         model.train()
@@ -806,8 +890,7 @@ def train():
                 logits, _, steps_used = model(
                     x,
                     return_spike_stats=True,
-                    early_exit=True,
-                    confidence_threshold=EARLY_EXIT_CONFIDENCE,
+                    early_exit=False,
                 )
 
                 pred = logits.argmax(dim=1)
@@ -828,6 +911,7 @@ def train():
             best_val_acc = val_acc
             best_epoch = epoch + 1
             best_state = copy.deepcopy(model.state_dict())
+            best_optimizer_state = copy.deepcopy(optimizer.state_dict())
 
         max_steps = T if MODEL_TYPE == "snn" else 1
 
@@ -845,27 +929,87 @@ def train():
 
     # Go back to the best epoch before testing, saving and exporting
     model.load_state_dict(best_state)
+    optimizer.load_state_dict(best_optimizer_state)
     print(f"\nUsing best epoch {best_epoch} (val_acc={best_val_acc:.4f})")
 
-    # ---- Test-set evaluation (software reference for the FPGA results) ----
-    # All T steps are run (no early exit), like the hardware does.
-    test_loader = DataLoader(test_set, batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
+    selection = {
+        "split_ids": split_ids,
+        "data_sha256": data_sha256,
+        "best_epoch": best_epoch,
+        "best_val_acc": best_val_acc,
+    }
+    if ARGS.validation_only:
+        confusion, _, _, spikes = evaluate_windows(model, val_set)
+        axis_counts = val_set.X.sum(axis=1)
+        input_by_axis = (axis_counts[:, :N_CH] + axis_counts[:, N_CH:]).mean(axis=0)
+        report = {
+            **SETTINGS,
+            "classes": CLASS_FOLDERS,
+            "data_sha256": data_sha256,
+            "best_epoch": best_epoch,
+            "val_accuracy": float(confusion.trace() / confusion.sum()),
+            "n_val_windows": len(val_set),
+            "input_spikes_by_axis": dict(zip(CHANNELS, input_by_axis.tolist())),
+            **window_metrics(confusion, spikes),
+        }
+        (REPORTS_DIR / "validation_results.json").write_text(json.dumps(report, indent=2) + "\n")
+    else:
+        save_test_results(model, make_windows(takes["test"]), th_int, best_epoch, best_val_acc)
+
+    plot_accuracy(train_accs, val_accs, PLOTS_DIR / "accuracy_vs_epoch.png")
+    save_outputs(model, optimizer, train_accs, val_accs, train_losses,
+                 avg_val_steps_list, th_int, selection)
+
+    if ARGS.output_dir is None:
+        shutil.copytree(OUT_DIR, RESULTS_DIR / "train", dirs_exist_ok=True)
+        print(f"Copied this run to: {RESULTS_DIR / 'train'}")
+
+
+def evaluate_windows(model, dataset):
+    loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
     n_cls = len(CLASS_FOLDERS)
     confusion = np.zeros((n_cls, n_cls), dtype=np.int64)   # rows=true, cols=pred
 
     test_preds, test_logits, test_spikes = [], [], []
     model.eval()
     with torch.no_grad():
-        for x, y in test_loader:
+        for x, y in loader:
             logits, layer_spikes, _ = model(x.to(DEVICE), return_spike_stats=True, early_exit=False)
-            for t, p in zip(y.numpy(), logits.argmax(dim=1).cpu().numpy()):
-                confusion[t, p] += 1
-            test_preds += logits.argmax(dim=1).cpu().tolist()
+            preds = logits.argmax(dim=1).cpu().tolist()
+            for label, pred in zip(y.tolist(), preds):
+                confusion[label, pred] += 1
+            test_preds += preds
             test_logits += logits.cpu().tolist()
             # Spikes per window over all T steps: input (encoder) and each LIF layer
             n_in = x.sum(dim=(1, 2)).cpu().tolist()
             l1, l2, l3 = (layer_spikes[k].cpu().tolist() for k in ("layer1", "layer2", "layer3"))
             test_spikes += list(zip(n_in, l1, l2, l3))
+    return confusion, test_preds, test_logits, test_spikes
+
+
+def window_metrics(confusion, spikes):
+    true_counts = confusion.sum(axis=1)
+    denominator = true_counts + confusion.sum(axis=0)
+    f1 = np.divide(2 * confusion.diagonal(), denominator,
+                   out=np.zeros(len(CLASS_FOLDERS), dtype=float), where=denominator > 0)
+    idle_error = None
+    if "idle" in CLASS_FOLDERS:
+        idle = CLASS_FOLDERS.index("idle")
+        if true_counts[idle]:
+            idle_error = float(1 - confusion[idle, idle] / true_counts[idle])
+    return {
+        "macro_f1": float(f1.mean()),
+        "idle_false_gesture_rate": idle_error,
+        "spikes_per_window": dict(zip(("input", "layer1", "layer2", "layer3"),
+                                       np.mean(spikes, axis=0).tolist())),
+        "confusion": confusion.tolist(),
+    }
+
+
+def save_test_results(model, win_test, th_int, best_epoch, best_val_acc):
+    # Software reference for the FPGA, evaluated after checkpoint selection.
+    test_set = CachedFeatureDataset(*win_test, th_int, name="test")
+    confusion, test_preds, test_logits, test_spikes = evaluate_windows(model, test_set)
 
     # Spike activity per test window (same order as test_vectors.txt)
     with open(REPORTS_DIR / "test_spikes.csv", "w", newline="") as f:
@@ -887,33 +1031,21 @@ def train():
     test_acc = np.trace(confusion) / confusion.sum()
     lines = [f"Test accuracy: {test_acc:.4f} ({np.trace(confusion)}/{confusion.sum()})",
              f"Best epoch: {best_epoch} of {EPOCHS} (val_acc={best_val_acc:.4f})", ""]
-    lines += [f"{c}: {confusion[i, i] / confusion[i].sum():.4f}" for i, c in enumerate(CLASS_FOLDERS)]
+    for i, label in enumerate(CLASS_FOLDERS):
+        count = confusion[i].sum()
+        score = f"{confusion[i, i] / count:.4f}" if count else "no test windows"
+        lines.append(f"{label}: {score}")
     lines += ["", "Confusion matrix (rows=true, cols=pred)", str(confusion)]
     print("\n" + "\n".join(lines))
     (REPORTS_DIR / "test_results.txt").write_text("\n".join(lines) + "\n")
     # Same numbers for results/collect.py
     (REPORTS_DIR / "test_results.json").write_text(json.dumps({
         "model": "snn", "filter": FILTER, "seed": SEED, "classes": CLASS_FOLDERS,
-        "test_accuracy": float(test_acc), "confusion": confusion.tolist(),
+        "test_accuracy": float(test_acc),
+        **window_metrics(confusion, test_spikes),
         "best_epoch": int(best_epoch), "best_val_acc": float(best_val_acc),
         "n_test_windows": int(confusion.sum()),
     }, indent=2) + "\n")
-
-    plot_accuracy(train_accs, val_accs, PLOTS_DIR / "accuracy_vs_epoch.png")
-
-    save_outputs(
-        model=model,
-        optimizer=optimizer,
-        train_accs=train_accs,
-        val_accs=val_accs,
-        train_losses=train_losses,
-        avg_val_steps_list=avg_val_steps_list,
-        th_int=th_int,
-    )
-
-    # Keep a copy of this run in results/ (OUT_DIR is overwritten by the next run)
-    shutil.copytree(OUT_DIR, RESULTS_DIR / "train", dirs_exist_ok=True)
-    print(f"Copied this run to: {RESULTS_DIR / 'train'}")
 
 
 if __name__ == "__main__":

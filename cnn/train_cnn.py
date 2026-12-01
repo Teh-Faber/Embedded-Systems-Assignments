@@ -65,6 +65,11 @@ _ap.add_argument("--filter", choices=["raw", "fir", "iir"], default="fir",
                  help="input data: raw, or filtered like the board (default fir)")
 _ap.add_argument("--seed", type=int, default=42, help="training seed (the data split is fixed)")
 _ap.add_argument("--no-augment", action="store_true", help="train on the real windows only")
+_ap.add_argument("--include-idle", action="store_true", help="train idle as class 4")
+_ap.add_argument("--data-root", "--data-dir", type=Path, help="directory containing the class folders")
+_split = _ap.add_mutually_exclusive_group()
+_split.add_argument("--split-by-run", action="store_true", help="keep every recording run in one split")
+_split.add_argument("--split-manifest", type=Path, help="take,group,split CSV for all five classes including idle")
 ARGS = _ap.parse_args()
 
 seed = ARGS.seed
@@ -81,7 +86,6 @@ from tensorflow.keras.layers import (
 )
 from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
 
-from sklearn.model_selection import train_test_split
 from sklearn.utils import shuffle
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report
 
@@ -90,16 +94,7 @@ from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classifica
 # Recordings from pc/imu_tool.py, in <repo>/data/imu (same convention as the rest of the repo).
 # Expected layout: data/imu/<class>/<class>_NNN.csv (the runs/ subfolders are not used)
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ROOT = REPO_ROOT / "data" / "imu"
-
-# Order = class index (the HLS IP and the PS use the same numbers).
-# Add "idle" here once it is recorded.
-CLASS_FOLDERS = [
-    "circle",    # 0
-    "square",    # 1
-    "stroke",    # 2
-    "triangle",  # 3
-]
+ROOT = ARGS.data_root or REPO_ROOT / "data" / "imu"
 
 # Input filter (--filter): raw, fir or iir. FIR/IIR are made from the raw run
 # streams by filters/take_loader.py, bit-exact with the board's filters.
@@ -120,13 +115,17 @@ AUG_STRIDE = 2
 AUG_SCALE = 0.10        # movement around the window mean scaled by 1 +- 10 % per channel
 AUG_NOISE = 0.02        # Gaussian noise, 2 % of the channel's std
 
-CONFIG = f"cnn_{FILTER}_s{seed}" + ("" if AUGMENT else "_noaug")
+INCLUDE_IDLE = ARGS.include_idle or ARGS.split_manifest is not None
+CONFIG = f"cnn_{FILTER}_s{seed}" + ("" if AUGMENT else "_noaug") + ("_idle" if INCLUDE_IDLE else "")
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results" / CONFIG
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "filters"))
-from take_loader import load_class_takes, augment_windows  # noqa: E402
+from filter_model import load as load_filter_design  # noqa: E402
+from split_manifest import read_split_manifest  # noqa: E402
+from take_loader import GESTURE_CLASSES, IDLE_CLASSES, augment_windows, load_manifest_takes, split_takes  # noqa: E402
 
-WINDOW = 200            # samples per window (static PL window, about 2 s at 97.6 Hz)
+CLASS_FOLDERS = list(IDLE_CLASSES if INCLUDE_IDLE else GESTURE_CLASSES)
+WINDOW = load_filter_design()["n_samples"]
 STRIDE = 10             # window step inside a take (validation, test, and training without augmentation)
 VAL_FRAC = 0.15         # fraction of takes per class
 TEST_FRAC = 0.15
@@ -138,8 +137,8 @@ USE_GPU0_ONLY = True
 
 BOTTLENECK_CH = 8
 
-# 5 bins: after MaxPool -> 100 samples. 100/20 = 5
-BINS_POOL_SIZE = 20
+# Five bins after downsampling by two.
+BINS_POOL_SIZE = WINDOW // 10
 
 # RUNS_DIR = Path("runs")
 # RUN_NAME_PREFIX = "tinycnn_bn_DW_PW_convGAP_5x5_4class_60x80"
@@ -154,30 +153,14 @@ print(f"\n🧪 Seed: {seed}  Filter: {FILTER}  Split seed: {SPLIT_SEED}")
 def load_and_split_takes():
     """Load every take and split per class into train/val/test BEFORE windowing.
     Returns {split: [(array, label, filename), ...]}."""
-    rng = np.random.RandomState(SPLIT_SEED)
-    splits = {"train": [], "val": [], "test": []}
-
-    for label, cname in enumerate(CLASS_FOLDERS):
-        d = ROOT / cname
-        if not d.is_dir():
-            print(f"[WARN] Missing folder: {d}")
-            continue
-
-        # Takes only, not runs/stream.csv; filtered with FILTER
-        takes = [(t["data"].astype(np.float32), label, t["name"])
-                 for t in load_class_takes(ROOT, cname, FILTER)]
-        takes = [t for t in takes if t[0].shape[0] >= WINDOW]   # too short -> no window
-        order = rng.permutation(len(takes))
-
-        n_test = int(round(TEST_FRAC * len(takes)))
-        n_val = int(round(VAL_FRAC * len(takes)))
-        splits["test"] += [takes[i] for i in order[:n_test]]
-        splits["val"] += [takes[i] for i in order[n_test:n_test + n_val]]
-        splits["train"] += [takes[i] for i in order[n_test + n_val:]]
-        print(f"[LOAD] {cname}: {len(takes)} takes -> "
-              f"train {len(order) - n_test - n_val}, val {n_val}, test {n_test}")
-
-    return splits
+    if ARGS.split_manifest:
+        split_ids = read_split_manifest(ARGS.split_manifest, CLASS_FOLDERS)
+        splits = load_manifest_takes(ROOT, CLASS_FOLDERS, FILTER, WINDOW, split_ids)
+    else:
+        splits = split_takes(ROOT, CLASS_FOLDERS, FILTER, WINDOW, VAL_FRAC, TEST_FRAC,
+                             SPLIT_SEED, ARGS.split_by_run)
+    return {key: [(x.astype(np.float32), label, name) for x, label, name in rows]
+            for key, rows in splits.items()}
 
 
 def make_windows(takes, stride=STRIDE, augment=False):
@@ -439,10 +422,8 @@ def main():
 
     # Bins check: after MaxPool => WINDOW/2
     pooled = WINDOW // 2
-    if WINDOW % 2 != 0 or pooled % BINS_POOL_SIZE != 0:
-        raise RuntimeError(
-            f"BINS_POOL_SIZE={BINS_POOL_SIZE} must divide WINDOW/2={pooled} exactly."
-        )
+    if WINDOW < 10 or WINDOW % 10 != 0:
+        raise RuntimeError(f"WINDOW={WINDOW} must be a positive multiple of 10 for MaxPool and five bins.")
     n_bins = pooled // BINS_POOL_SIZE
     print(f"[BINS] pool_size={BINS_POOL_SIZE} -> bins={n_bins}")
 
@@ -470,10 +451,15 @@ def main():
         f.write(f"split_seed={SPLIT_SEED}\n")
         f.write(f"root={ROOT}\n")
         f.write(f"classes={CLASS_FOLDERS}\n")
+        f.write(f"include_idle={INCLUDE_IDLE}\n")
         f.write(f"channels={CHANNELS}\n")
         f.write(f"window={WINDOW} stride={STRIDE}\n")
         f.write(f"augment={AUGMENT} aug_stride={AUG_STRIDE} aug_scale={AUG_SCALE} aug_noise={AUG_NOISE}\n")
-        f.write(f"splits=per class by take, val={VAL_FRAC} test={TEST_FRAC}, seed={SPLIT_SEED}\n")
+        if ARGS.split_manifest:
+            f.write("splits=grouped takes, see reports/split_manifest.csv\n")
+        else:
+            f.write(f"splits=per class by {'run' if ARGS.split_by_run else 'take'}, "
+                    f"val={VAL_FRAC} test={TEST_FRAC}, seed={SPLIT_SEED}\n")
         f.write(f"batch={BATCH}\n")
         f.write(f"epochs={EPOCHS}\n")
         f.write(f"lr={LR}\n")
@@ -486,7 +472,10 @@ def main():
     if min(len(t) for t in takes.values()) == 0:
         raise RuntimeError("Empty split. Check ROOT has the class folders with take CSVs.")
     with open(reports_dir / "split.json", "w") as f:
-        json.dump({k: [t[2] for t in v] for k, v in takes.items()}, f, indent=2)
+        json.dump({key: [f"{CLASS_FOLDERS[label]}/{name}" for _, label, name in rows]
+                   for key, rows in takes.items()}, f, indent=2)
+    if ARGS.split_manifest:
+        shutil.copyfile(ARGS.split_manifest, reports_dir / "split_manifest.csv")
 
     x_train, y_train = make_windows(takes["train"], AUG_STRIDE if AUGMENT else STRIDE, AUGMENT)
     print(f"[WINDOWS] train {len(y_train)} ({'augmented' if AUGMENT else 'real only'})")
@@ -612,6 +601,11 @@ def main():
 
     # Export BN-folded weights for HLS
     save_weights_c_style_bn_folded(model, out_dir=cstyle_dir)
+    (cstyle_dir / "model_config.h").write_text(
+        f"#define CNN_WINDOW {WINDOW}\n#define CNN_CLASSES {len(CLASS_FOLDERS)}\n"
+        f"#define CNN_BIN {BINS_POOL_SIZE}\n",
+        encoding="ascii",
+    )
     print("\n✅ Saved BN-folded C-style weights into:", cstyle_dir)
 
     # Keep a copy of this run in results/ (the run folder is overwritten by the next run)

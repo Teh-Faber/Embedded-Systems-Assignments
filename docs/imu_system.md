@@ -1,6 +1,6 @@
 # IMU system: static PL, capture and debug inference
 
-The static part of the DFX design reads the LSM6DSO32 on PMOD JB, filters the samples and keeps the newest window of filtered samples in a BRAM ring. The PS streams the samples to the PC (training data) or runs the accelerator on a window that the PC sends (debug inference). The CNN and SNN accelerators are in the reconfigurable partition (DFX, from assignment 2). Until the IMU models exist, the partition holds the image models of assignment 2 as temporary placeholders (`pl/ip/README.md`).
+The static DFX design reads the LSM6DSO32 on PMOD JB, filters the samples and keeps the newest window in a BRAM ring. The PS streams samples over UART and runs the CNN and SNN in the reconfigurable partition.
 
 There are two static designs, identical except for the filter:
 
@@ -73,14 +73,16 @@ Sample k is in slot `k mod SLOTS` of each ring: 12 bytes (int16[6]) filtered, 12
 
 | | |
 |---|---|
-| SW1 low | Debug mode: the PC sends a window, the PS copies it to DDR, runs the requested model(s) and returns the result. |
-| SW1 high | Live mode: inference belongs to the filtered IMU windows. PC inference requests are refused (status 9). The live loop itself isn't written yet; it will call `imu_read_window()` (the same data the `window` command returns) and `accel_run()`. |
+| SW1 low | The browser's Start button collects a fresh window from the UART stream. The PC sends the filtered window back for inference. Recorded windows can be replayed through the same command. |
+| SW1 high | The updated PS firmware starts acquisition from the raw gyro magnitude. It classifies a fixed window of filtered samples and sends the results over UART. PC inference requests return status 9. |
 | LD0 | heartbeat, toggles every half second while samples arrive |
 | LD1 | sensor configured and answering |
 | LD2 | SW1 |
 | LD3 | partition decoupled |
 
 Samples are captured and can be streamed in both modes.
+
+See the [Windows live guide](imu_live.md) for recording Idle, rebuilding the IPs and programming the board.
 
 ## Build
 
@@ -98,20 +100,24 @@ All multi-byte fields are little-endian.
 | Reply | `A5`, header, body, `5A` |
 | Header | `length:u16` (body only), `version:u8` (1), `type:u8`, `id:u32` |
 
-A reply has the id of its request. Sample frames (type 19) count their own id.
+A reply has the ID of its request. Sample frames (type 19) count their own ID. Unsolicited gyro capture and result frames use a common ID with bit 31 set. The firmware app version is 1 for the original PC-driven app, 2 for gyro inference with four classes and 3 for gyro inference with Idle as the fifth class.
 
 | Type | Direction | Body | Notes |
 |---|---|---|---|
 | 16 IMU command | PC → PS | `cmd:u8 [, arg:u8]` | 0 info, 1 start streaming (arg 1: clear the capture first), 2 stop streaming, 3 clear, 4 window |
-| 3 diagnostic | PS → PC | `status:u8` | acknowledges commands 1–3, or gives an error |
+| 16 gyro config | PC → PS | `cmd:u8=5, model_mask:u8, trigger:u8=1, high:u16, low:u16, pre_samples:u16` | thresholds in raw gyro units |
+| 3 diagnostic | PS → PC | `status:u8` | acknowledges commands 1–3 and 5, or gives an error |
 | 18 IMU info | PS → PC | `app_version:u8, filter:u8, n_samples:u16, slots:u16, odr_hz:u16, count:u32, status:u32, sensor:u32, last_ts_us:u32, sw1:u8, loaded_model:u8, imu_ready:u8, streaming:u8` | 28 bytes. `status` and `sensor` are the BRAM header words |
 | 19 IMU samples | PS → PC | `first_index:u32, lost:u32, n:u8`, then n × `ts_us:u32, raw:i16[6], filt:i16[6]` | up to 16 records per frame. `lost` counts the samples that the PL overwrote before the PS could send them |
 | 20 IMU window | PS → PC | `end_index:u32, n:u16, filt:i16[n][6]` | the newest n filtered samples, oldest first. `end_index` is the index after the newest |
-| 17 IMU inference | PC → PS | `model_mask:u8, n_classes:u8, n_samples:u16, window:i16[n_samples][6]` | model mask 1 CNN, 2 SNN, 3 both. Refused with status 9 while SW1 is high |
+| 17 IMU inference | PC → PS | `model_mask:u8, n_scores:u8, n_samples:u16, window:i16[n_samples][6]` | model mask 1 CNN, 2 SNN, 3 both. SNN replay can request the four spike counts after the logits. Refused with status 9 while SW1 is high |
 | 4 DFX timing | PS → PC | `model_id:u8, dfx_us:u32` | before a result that needed a module switch |
-| 21 IMU result | PS → PC | `model_id:u8, status:u8, class_id:u8, n_scores:u8, infer_us:u32, prep_us:u32, window_end:u32, scores:i32[n_scores]` | `prep_us` is the copy into DDR. `window_end` is 0xFFFFFFFF for a window from the PC |
+| 21 IMU result | PS → PC | `model_id:u8, status:u8, class_id:u8, n_scores:u8, infer_us:u32, prep_us:u32, window_end:u32, scores:i32[n_scores]` | `prep_us` is the copy into DDR. `window_end` is exclusive for gyro inference and 0xFFFFFFFF for a window from the PC |
+| 22 IMU gyro state | PS → PC | `state:u8, status:u8, model_mask:u8, trigger:u8=1, first:u32, end:u32, trigger_index:u32` | state 0 off, 1 ready, 2 capturing, 3 running, 4 done, 5 error. Window indices are `[first, end)` |
 
 Status codes: 0 ok, 1 invalid length, 2 invalid model mask, 3 model unavailable, 4 inference failed or timed out, 5 unsupported version, 6 unsupported message type, 7 truncated request, 9 SW1 is high (live mode), 10 IMU capture not ready (no capture BRAM in the bitstream, or fewer samples than one window), 11 unknown IMU command.
+
+Gyro capture statuses are 12 samples lost, 13 cancelled, 14 capture timed out and 15 invalid settings.
 
 Channel order everywhere: a_x, a_y, a_z, g_x, g_y, g_z, int16 in raw sensor units. Timestamps are from the PL, in microseconds since the last capture clear.
 
@@ -176,9 +182,9 @@ void imu_cnn(const ap_int<16> *input,      // int16[200][6], a_x a_y a_z g_x g_y
 ```
 
 - The input is the filtered window in raw sensor units. Put the normalization (per-channel mean and scale from the training set) and, for the SNN, the spike encoding inside the IP. The live path then passes the BRAM window on unchanged, and the debug path tests exactly the same thing.
-- After export, compare `x<top>_hw.h` with `model_registers` in `ps/ps_accel.c` (input pointer, prediction and logits offsets, logit width). The logits offset can change with the number of classes, because HLS aligns arrays to their size.
+- The PS reads the input, prediction and logits offsets and widths from the exported `x<top>_hw.h` files. The logits address can change with the number of classes, because HLS aligns arrays to their size.
 - Read-only `m_axi` (`const`) in both models, otherwise the partition boundaries differ.
-- Build with `set modules {rm_cnn imu_cnn rm_snn imu_snn}` before sourcing `dfx_project.tcl`.
+- Use `set modules {rm_snn imu_snn rm_cnn imu_cnn}` before sourcing `dfx_project.tcl` to fit the SNN control address width.
 
 ## Verification done without the board
 
@@ -208,4 +214,4 @@ Faults found on the board, and the fixes:
 2. The IIR design missed timing by 0.1 ns: two roundings and a saturation in one clock cycle in `iir_mc.vhd`. Fix: the int16 output has its own cycle (`S_ROUND`).
 3. A PS read of COUNT in the same clock cycle as the PL write of COUNT returned invalid data (both BRAM ports are WRITE_FIRST). The stream then started again from an old index. Fix: `rd_hdr()` in `ps_imu.c` reads a header word until two reads agree.
 
-Not tested on the board yet: the PC → PS → accelerator debug inference (`imu_tool.py infer`, SW1 low) and the IMU models.
+See the [main README](../README.md) for the later board replay of the four-class IMU models.

@@ -22,6 +22,8 @@ The design uses the work of assignment 1 (BRAM sequence lock), lab 6 (IMU, FIR C
 ## Where to start
 
 - From clone to recordings: `build_guide.md`
+- [Browser demo and five-class build on Windows](docs/imu_live.md)
+- Five-class SNN training, tuning and test: [`snn/README.md`](snn/README.md)
 - System, protocol and test results: `docs/imu_system.md`
 - PL and DFX: `pl/README.md`. PS: `ps/README.md`. HLS models: `pl/ip/README.md`
 
@@ -56,7 +58,7 @@ Run from the repo root, with the Python environment active and `source /tools/20
 
 **Watch out:**
 - The SNN must be the **first** module in `set modules`. The partition's control address width comes from the first module. The SNN needs 7 address bits (its outputs are at 0x40-0x5F), the CNN only 6. With the CNN first, SNN reads above 0x3F wrap to 0x00. A proper fix in `dfx_project.tcl` is still open.
-- The PS reads the SNN outputs from 0x40 (`ps/ps_accel.c`), the CNN outputs from 0x30.
+- The PS reads the register offsets from the packaged HLS headers, including shifts in the score array when Idle is included.
 - In Vitis, click **Run** after every build, or the board keeps the old bitstreams.
 
 ## To do
@@ -65,7 +67,7 @@ Run from the repo root, with the Python environment active and `source /tools/20
 - [ ] Choose the filter cutoff from the data, run `design_filters.py` again and rebuild
 - [ ] Move the partition to clock regions X1Y0..X1Y2 (`pl/constraints/dfx_pblock.xdc`) and rebuild
 - [x] IMU CNN and SNN in HLS, export to `pl/ip/`, rebuild (`pl/ip/README.md`)
-- [ ] Live inference with SW1 high (`ps/ps_imu_main.c`)
+- [ ] Demonstrate the five-class live build with both models ([Windows guide](docs/imu_live.md))
 - [x] Debug inference on the board (`pc/replay_test.py`)
 - [ ] Train raw and IIR for both models, build the IIR design (6 configurations)
 - [ ] Fix the partition address width in `dfx_project.tcl` (see "Watch out")

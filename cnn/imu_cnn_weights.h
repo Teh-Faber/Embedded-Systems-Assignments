@@ -2,22 +2,23 @@
 #define CNN_WEIGHTS_H
 
 #include "ap_fixed.h"
+#include "trained_model/weights_cstyle_folded/model_config.h"
 
 // ---------- types ----------
 typedef ap_fixed<16,8> data_t;
 typedef ap_ufixed<16,-8> istd_t;       // 1/std, LSB 2^-24 (values < 2^-8)
 
 // ---------- network sizes ----------
-static const int WINDOW = 200;         // samples per window (must match train_cnn.py)
+static const int WINDOW = CNN_WINDOW;
 static const int N_CH = 6;             // a_x a_y a_z g_x g_y g_z
 static const int K = 3;                // kernel length (conv1 and dw)
 
 static const int C1 = 16;              // conv1 output channels
 static const int BOTTLENECK_CH = 8;    // pw output channels
-static const int N_CLASSES = 4;
+static const int N_CLASSES = CNN_CLASSES;
 
 static const int P1 = WINDOW / 2;      // after maxpool 2
-static const int BIN = 20;             // avgpool size (BINS_POOL_SIZE)
+static const int BIN = CNN_BIN;        // avgpool size from training
 static const int NB = P1 / BIN;        // 5 bins
 
 // ---------- weights namespace ----------
@@ -40,7 +41,7 @@ extern const data_t PW_W[C1][BOTTLENECK_CH];  // 16 x 8
 extern const data_t PW_B[BOTTLENECK_CH];
 
 // classifier (1x1, BOTTLENECK_CH -> N_CLASSES)
-extern const data_t CLS_W[BOTTLENECK_CH][N_CLASSES]; // 8 x 4
+extern const data_t CLS_W[BOTTLENECK_CH][N_CLASSES];
 extern const data_t CLS_B[N_CLASSES];
 
 } // namespace weights

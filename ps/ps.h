@@ -28,7 +28,11 @@ enum {
     UART_STATUS_TRUNCATED_REQUEST = 7,
     UART_STATUS_SW1_LIVE = 9,          /* SW1 is high: PC inference is refused */
     UART_STATUS_IMU_NOT_READY = 10,    /* no capture BRAM, or not enough samples yet */
-    UART_STATUS_BAD_COMMAND = 11
+    UART_STATUS_BAD_COMMAND = 11,
+    UART_STATUS_CAPTURE_LOST = 12,
+    UART_STATUS_CAPTURE_CANCELLED = 13,
+    UART_STATUS_CAPTURE_TIMEOUT = 14,
+    UART_STATUS_BAD_LIVE_CONFIG = 15
 };
 
 /* Message types. Requests start with A6 6A, replies with A5 and end with 5A;
@@ -41,8 +45,11 @@ enum {
     MSG_IMU_INFO = 18,      /* reply: capture configuration and state */
     MSG_IMU_SAMPLES = 19,   /* reply/stream: raw + filtered samples with timestamps */
     MSG_IMU_WINDOW = 20,    /* reply: the newest filtered window */
-    MSG_IMU_RESULT = 21     /* reply: IMU inference result */
+    MSG_IMU_RESULT = 21,    /* debug reply or live inference result */
+    MSG_IMU_LIVE_STATE = 22 /* unsolicited live capture status */
 };
+
+#define UART_LIVE_ID_BIT 0x80000000u /* live events use their own sequence */
 
 #define UART_MAX_BODY 6200u     /* the largest request: an IMU window of 512 samples */
 
@@ -82,12 +89,12 @@ uint32_t get_u32(const uint8_t *bytes);
  * Accelerator in the reconfigurable partition (ps_accel.c)
  * ------------------------------------------------------------------------ */
 
-#define ACCEL_MAX_CLASSES 8u
+#define ACCEL_MAX_SCORES 9u        /* up to five logits plus four SNN spike counts */
 
 typedef struct {
     uint8_t class_id;
     uint32_t infer_us;
-    int32_t scores[ACCEL_MAX_CLASSES];
+    int32_t scores[ACCEL_MAX_SCORES];
 } AccelResult;
 
 /* The module the partition holds now (MODEL_NONE after start-up with DFX). */
@@ -116,6 +123,9 @@ bool dfx_load(uint8_t model_id, uint32_t *duration_us);
 
 #define IMU_CHANNELS 6u                 /* a_x a_y a_z g_x g_y g_z */
 #define IMU_MAX_SAMPLES 512u            /* largest window the PS accepts */
+#ifndef IMU_MODEL_WINDOW_SAMPLES
+#define IMU_MODEL_WINDOW_SAMPLES 200u   /* fixed input size of the two HLS IPs */
+#endif
 
 typedef struct {
     uint8_t filter_id;                  /* 0 none, 1 FIR, 2 IIR */

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMU Live · PYNQ-Z2</title>
+  <link rel="stylesheet" href="/assets/live.css">
+  <script defer src="/assets/live.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div>
+        <p class="device">PYNQ-Z2 / LSM6DSO32</p>
+        <h1>IMU Live</h1>
+      </div>
+      <p class="connection" id="connection" role="status">Forbinder …</p>
+    </header>
+
+    <section class="panel control" aria-labelledby="capture-heading">
+      <div class="capture-status">
+        <div>
+          <h2 id="capture-heading">Optagelse</h2>
+          <p id="phase" role="status">Forbinder …</p>
+        </div>
+        <div class="capture-progress">
+          <label for="progress" id="progress-label">Afventer målinger</label>
+          <progress id="progress" value="0" max="200">0</progress>
+        </div>
+        <button id="start" type="button" disabled>Start på pc</button>
+      </div>
+      <p id="capture-detail" class="muted"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <form id="settings">
+        <label>Model
+          <select id="model"><option value="cnn">CNN</option><option value="snn">SNN</option><option value="both">Begge modeller</option></select>
+        </label>
+        <fieldset id="gyro-settings" hidden disabled>
+          <legend>Gyrotrigger (SW1 høj)</legend>
+          <div class="gyro-settings">
+            <label>Høj (°/s)<input id="high" type="number" step="1" min="2" max="573" value="60" required></label>
+            <label>Lav (°/s)<input id="low" type="number" step="1" min="1" max="572" value="30" required></label>
+            <label>Samples før trigger<input id="pre" type="number" min="0" step="1" value="20" required></label>
+          </div>
+        </fieldset>
+        <button id="apply" class="secondary" type="submit" disabled>Anvend</button>
+      </form>
+      <p id="hint" class="muted"></p>
+    </section>
+
+    <div class="dashboard">
+      <section class="panel signals" aria-labelledby="signals-heading">
+        <div class="section-bar">
+          <h2 id="signals-heading">Sensorstream</h2>
+          <label class="inline"><input id="show-window" type="checkbox" disabled>Vis sidste vindue</label>
+        </div>
+        <div class="legend">
+          <span class="axis x">X</span><span class="axis y">Y</span><span class="axis z">Z</span>
+          <span><i class="dashed" aria-hidden="true"></i>Rå</span>
+          <span><i aria-hidden="true"></i>Filtreret</span>
+          <span><i class="trigger" aria-hidden="true"></i>Trigger</span>
+        </div>
+        <h3>Accelerometer <span>(g)</span></h3>
+        <canvas id="accel" role="img" aria-label="Rå og filtreret acceleration over tid"></canvas>
+        <h3>Gyroskop <span>(°/s)</span></h3>
+        <canvas id="gyro" role="img" aria-label="Rå og filtreret vinkelhastighed over tid"></canvas>
+        <p class="plot-footer muted"><span>FPGA-tid (s)</span><span id="stream-detail"></span></p>
+      </section>
+
+      <div class="results-column">
+        <section class="panel" aria-labelledby="results-heading">
+          <div class="section-bar">
+            <h2 id="results-heading">Klassifikation</h2>
+            <a id="download" href="/window.csv" download hidden>Gem CSV</a>
+          </div>
+          <div id="results"><p class="muted">Afventer første optagelse.</p></div>
+        </section>
+
+        <section class="panel" aria-labelledby="path-heading">
+          <div class="section-bar">
+            <h2 id="path-heading">Estimeret 3D-bane</h2>
+            <label class="inline"><input id="closed" type="checkbox" disabled>Lukket figur</label>
+          </div>
+          <canvas id="path" role="img" aria-label="Estimeret bevægelsesbane i centimeter. Træk for at dreje."></canvas>
+          <p id="path-detail" class="muted">Afventer optagelse.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

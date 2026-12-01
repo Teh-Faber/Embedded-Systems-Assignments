@@ -8,7 +8,7 @@
  *   EMIO GPIO     words in the same file after the BRAM: clear requests and
  *                 acknowledgements, SW1, decouple
  *   accelerator   0x40000000: AP_START "runs" a fake model at once: s = sum of
- *                 the int16 inputs, class = s mod 5, score i = s + 1000 i
+ *                 the int16 inputs, class = s mod class count, score i = s + 1000 i
  *                 (16-bit packed for the CNN, 32-bit for the SNN, like the IPs)
  *   DFX           dfx_load() always succeeds and reports 1234 us
  */
@@ -25,6 +25,7 @@
 #include <unistd.h>
 
 #include "ps.h"
+#include "ps_imu_models.h"
 #include "xgpiops.h"
 #include "xil_io.h"
 #include "xiltimer.h"
@@ -35,7 +36,10 @@
 #define BRAM_BYTES 16384u
 #define ACCEL_BASE 0x40000000u
 #define CTRL_WORDS 16u
-enum { CTRL_CLEAR_REQ = 0, CTRL_CLEAR_ACK = 1, CTRL_SW1 = 2, CTRL_DECOUPLE = 3, CTRL_CLEAR_PIN = 4 };
+enum {
+    CTRL_CLEAR_REQ = 0, CTRL_CLEAR_ACK = 1, CTRL_SW1 = 2, CTRL_DECOUPLE = 3,
+    CTRL_CLEAR_PIN = 4
+};
 
 static int uart_fd = -1;
 static int rx_peek = -1;
@@ -171,28 +175,36 @@ void XGpioPs_WritePin(XGpioPs *p, u32 pin, u32 v)
 u32 XGpioPs_ReadPin(XGpioPs *p, u32 pin)
 {
     (void)p;
-    return pin == 56u ? (ctrl[CTRL_SW1] & 1u) : 0u;
+    if (pin == 56u) {
+        return ctrl[CTRL_SW1] & 1u;
+    }
+    return 0u;
 }
 
 /* ---- AXI ---- */
 static void fake_inference(void)
 {
-    const int16_t *in = (const int16_t *)(uintptr_t)accel_regs[0x10 / 4];
+    bool cnn = mock_model == MODEL_CNN;
+    unsigned input_reg = (cnn ? XIMU_CNN_CONTROL_ADDR_INPUT_R_DATA : XIMU_SNN_CONTROL_ADDR_INPUT_R_DATA) / 4u;
+    unsigned pred_reg = (cnn ? XIMU_CNN_CONTROL_ADDR_PRED_OUT_DATA : XIMU_SNN_CONTROL_ADDR_PRED_OUT_DATA) / 4u;
+    unsigned logit_reg = (cnn ? XIMU_CNN_CONTROL_ADDR_LOGITS_OUT_BASE : XIMU_SNN_CONTROL_ADDR_LOGITS_OUT_BASE) / 4u;
+    int scores = cnn ? XIMU_CNN_CONTROL_DEPTH_LOGITS_OUT : XIMU_SNN_CONTROL_DEPTH_LOGITS_OUT;
+    const int16_t *in = (const int16_t *)(uintptr_t)accel_regs[input_reg];
     int n = getenv("MOCK_SAMPLES") ? atoi(getenv("MOCK_SAMPLES")) : 200;
     int64_t s = 0;
     for (int i = 0; i < n * 6; ++i) {
         s += in[i];
     }
-    accel_regs[0x1C / 4] = (uint32_t)(((s % 5) + 5) % 5);
-    for (int i = 0; i < 8; ++i) {
+    accel_regs[pred_reg] = (uint32_t)(((s % IMU_MODEL_CLASSES) + IMU_MODEL_CLASSES) % IMU_MODEL_CLASSES);
+    for (int i = 0; i < scores; ++i) {
         int64_t v = s + 1000 * i;
-        if (mock_model == MODEL_CNN) {
-            uint32_t w = accel_regs[0x30 / 4 + i / 2];
+        if (cnn) {
+            uint32_t w = accel_regs[logit_reg + i / 2];
             uint32_t h = (uint16_t)(int16_t)v;
             w = (i % 2) ? ((w & 0xFFFFu) | (h << 16)) : ((w & 0xFFFF0000u) | h);
-            accel_regs[0x30 / 4 + i / 2] = w;
+            accel_regs[logit_reg + i / 2] = w;
         } else {
-            accel_regs[0x30 / 4 + i] = (uint32_t)(int32_t)v;
+            accel_regs[logit_reg + i] = (uint32_t)(int32_t)v;
         }
     }
     accel_regs[0] = 0x2u;   /* ap_done */

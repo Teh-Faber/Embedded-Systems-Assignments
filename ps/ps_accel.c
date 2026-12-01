@@ -1,4 +1,5 @@
 #include "ps.h"
+#include "ps_imu_models.h"
 
 #include "xil_cache.h"
 #include "xil_io.h"
@@ -31,18 +32,34 @@
 typedef struct {
     uint8_t input_ptr;
     uint8_t prediction;
-    uint8_t logits;
+    uint16_t logits;
     uint8_t logit_bits;
+    uint8_t score_count;
 } ModelRegisters;
 
-/* Indexed by model ID. Check both rows against the generated headers each time
- * an IP's top-level arguments change (see ps/README.md). The values are those
- * of the placeholder modules in pl/ip. The IMU models keep the same argument
- * list (pl/ip/README.md), so the same offsets apply as long as that contract
- * is kept. */
+_Static_assert(IMU_MODEL_CLASSES == 4u || IMU_MODEL_CLASSES == 5u,
+               "expected four gestures or four gestures plus idle");
+_Static_assert(XIMU_SNN_CONTROL_DEPTH_LOGITS_OUT == IMU_MODEL_CLASSES + IMU_SNN_SPIKE_COUNTS,
+               "export CNN and SNN with the same class list");
+_Static_assert(XIMU_SNN_CONTROL_DEPTH_LOGITS_OUT <= ACCEL_MAX_SCORES, "scores must fit the result frame");
+
+/* Indexed by model ID. The generated drivers also account for an AXI
+ * address change when HLS rounds up the size of the SNN output array. */
 static const ModelRegisters model_registers[] = {
-    [MODEL_CNN] = {.input_ptr = 0x10u, .prediction = 0x1Cu, .logits = 0x30u, .logit_bits = 16u},
-    [MODEL_SNN] = {.input_ptr = 0x10u, .prediction = 0x1Cu, .logits = 0x40u, .logit_bits = 32u},
+    [MODEL_CNN] = {
+        .input_ptr = XIMU_CNN_CONTROL_ADDR_INPUT_R_DATA,
+        .prediction = XIMU_CNN_CONTROL_ADDR_PRED_OUT_DATA,
+        .logits = XIMU_CNN_CONTROL_ADDR_LOGITS_OUT_BASE,
+        .logit_bits = XIMU_CNN_CONTROL_WIDTH_LOGITS_OUT,
+        .score_count = XIMU_CNN_CONTROL_DEPTH_LOGITS_OUT,
+    },
+    [MODEL_SNN] = {
+        .input_ptr = XIMU_SNN_CONTROL_ADDR_INPUT_R_DATA,
+        .prediction = XIMU_SNN_CONTROL_ADDR_PRED_OUT_DATA,
+        .logits = XIMU_SNN_CONTROL_ADDR_LOGITS_OUT_BASE,
+        .logit_bits = XIMU_SNN_CONTROL_WIDTH_LOGITS_OUT,
+        .score_count = XIMU_SNN_CONTROL_DEPTH_LOGITS_OUT,
+    },
 };
 
 /* The controller owns hardware readiness. A timeout or a failed switch
@@ -95,10 +112,13 @@ static void read_scores(const ModelRegisters *regs, uint8_t n, int32_t *scores)
 uint8_t accel_run(uint8_t model_id, const void *input, size_t bytes, uint8_t n_classes,
                   AccelResult *result)
 {
-    if (model_id != ready_model || model_id == MODEL_NONE || n_classes > ACCEL_MAX_CLASSES) {
+    if (model_id != ready_model || model_id == MODEL_NONE) {
         return UART_STATUS_MODEL_UNAVAILABLE;
     }
     const ModelRegisters *regs = &model_registers[model_id];
+    if (n_classes > regs->score_count) {
+        return UART_STATUS_BAD_LENGTH;
+    }
     Xil_DCacheFlushRange((UINTPTR)input, bytes);
 
     /* The IP expects a 64-bit buffer pointer. Cortex-A9 addresses fit in
@@ -125,5 +145,6 @@ uint8_t accel_run(uint8_t model_id, const void *input, size_t bytes, uint8_t n_c
 
     result->class_id = (uint8_t)Xil_In32(ACCEL_BASE_ADDR + regs->prediction);
     read_scores(regs, n_classes, result->scores);
-    return result->class_id < n_classes ? UART_STATUS_OK : UART_STATUS_INFERENCE_FAILED;
+    return result->class_id < IMU_MODEL_CLASSES && result->class_id < n_classes
+           ? UART_STATUS_OK : UART_STATUS_INFERENCE_FAILED;
 }

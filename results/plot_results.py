@@ -60,10 +60,11 @@ def class_names(r):
 
 def groups(rows):
     """(model, filter label) -> list of summaries (one per seed), in a fixed order.
-    Runs without augmentation are their own group, labelled '<filter> no aug'."""
+    Group runs with the same augmentation and class set."""
     out = {}
     for r in rows:
-        flt = r["filter"] + (" no aug" if r["config"].endswith("_noaug") else "")
+        tags = r["config"].split("_")
+        flt = r["filter"] + (" no aug" if "noaug" in tags else "") + (" + idle" if "idle" in tags else "")
         out.setdefault((r["model"], flt), []).append(r)
 
     def order(k):

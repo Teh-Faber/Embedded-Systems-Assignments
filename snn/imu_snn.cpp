@@ -20,13 +20,16 @@ typedef ap_int<16> data_t;
 typedef ap_int<16> weight_t;
 typedef ap_int<32> acc_t;
 typedef ap_uint<1> spike_t;
+static constexpr int INPUT_DEPTH = WINDOW * N_CH;
 
 // ---------------------------------------------------------------------------
 // LIF parameters
 // ---------------------------------------------------------------------------
-// beta = 0.9 in Q15 (29491 / 32768). The old 115/128 = 0.898 with a floor shift
-// drifted over T = 200 steps (PyTorch agreement 92.5% -> 96.7% with this).
-static const acc_t BETA_Q15 = 29491;
+// Older weight headers use the original beta = 0.9 in Q15.
+#ifndef SNN_BETA_Q15
+#define SNN_BETA_Q15 29491
+#endif
+static const acc_t BETA_Q15 = SNN_BETA_Q15;
 static const acc_t LIF_THRESHOLD = WEIGHT_SCALE;
 
 // ---------------------------------------------------------------------------
@@ -354,7 +357,7 @@ void imu_snn(
     ap_uint<8> *pred_out,                          // predicted class index
     ap_int<32> logits_out[NUM_CLASSES + N_SPIKE_COUNTS]  // raw integer logits, then spike counts
 ) {
-#pragma HLS INTERFACE m_axi     port=input      offset=slave bundle=gmem depth=1200
+#pragma HLS INTERFACE m_axi     port=input      offset=slave bundle=gmem depth=INPUT_DEPTH
 #pragma HLS INTERFACE s_axilite port=input      bundle=control
 #pragma HLS INTERFACE s_axilite port=pred_out   bundle=control
 #pragma HLS INTERFACE s_axilite port=logits_out bundle=control

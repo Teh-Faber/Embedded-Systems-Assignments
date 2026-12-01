@@ -7,7 +7,7 @@
 Reads the test vectors written by the training scripts
     cnn/trained_model/reports/test_vectors.txt
     snn/snn_mlp_model/reports/test_vectors.txt
-Each line: label, Python prediction, Python logits, then 200 x 6 int16 samples.
+Each line: label, Python prediction, Python logits, then window × 6 int16 samples.
 Each window is sent with `infer` (SW1 low). All windows of one model run before
 the next model, so the partition is reconfigured only once per model.
 
@@ -32,7 +32,7 @@ RUN_DIRS = {
     "snn": REPO / "snn" / "snn_mlp_model",
 }
 VECTORS = {m: d / "reports" / "test_vectors.txt" for m, d in RUN_DIRS.items()}
-WINDOW, N_CH = 200, 6
+N_CH = 6
 # The SNN IP returns its spike counts after the logits (imu_snn.cpp):
 # input, layer 1, layer 2, output layer
 SNN_SPIKE_NAMES = ["input", "layer1", "layer2", "layer3"]
@@ -49,21 +49,23 @@ def results_file(model, default_filter):
     if flt is None:
         raise SystemExit(f"{model}: run_info.txt has no filter; give --filter fir for an older run")
     noaug = "_noaug" if info.get("augment", "True").startswith("False") else ""
-    return REPO / "results" / f"{model}_{flt}_s{info['seed']}{noaug}" / "board" / "replay.json"
+    idle = "_idle" if info.get("include_idle") == "True" else ""
+    return REPO / "results" / f"{model}_{flt}_s{info['seed']}{noaug}{idle}" / "board" / "replay.json"
 
 
-def load_vectors(path):
-    """-> list of (label, python_pred, window int16[WINDOW][N_CH]), n_classes"""
-    rows, n_classes = [], None
-    for line in path.read_text().splitlines():
+def load_vectors(path, window_size, n_classes):
+    """-> list of (label, python_pred, window int16[window_size][N_CH])."""
+    rows = []
+    for lineno, line in enumerate(path.read_text().splitlines(), 1):
         v = line.split()
         if not v:
             continue
-        n = len(v) - 2 - WINDOW * N_CH          # number of logits on the line
-        n_classes = n if n_classes is None else n_classes
-        window = np.array(v[2 + n:], dtype=np.int64).astype(np.int16).reshape(WINDOW, N_CH)
+        if len(v) != 2 + n_classes + window_size * N_CH:
+            raise SystemExit(f"{path}:{lineno}: test vectors must match the board's "
+                             f"{window_size} samples and {n_classes} classes")
+        window = np.array(v[2 + n_classes:], dtype=np.int64).astype(np.int16).reshape(window_size, N_CH)
         rows.append((int(v[0]), int(v[1]), window))
-    return rows, n_classes
+    return rows
 
 
 def run_model(board, model, rows, n_classes, repeat, n_spikes=0):
@@ -162,8 +164,10 @@ def main():
     out = {}
     board = Board(args.port, args.baud)
     try:
+        info = board.info()
+        n_classes = info["n_classes"]
         for model in models:
-            rows, n_classes = load_vectors(VECTORS[model])
+            rows = load_vectors(VECTORS[model], info["n_samples"], n_classes)
             print(f"{model.upper()}: {len(rows)} windows, {n_classes} classes from {VECTORS[model]}")
             n_spikes = len(SNN_SPIKE_NAMES) if model == "snn" and not args.no_snn_spikes else 0
             summary, per_window = run_model(board, model, rows, n_classes, args.repeat, n_spikes)

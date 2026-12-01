@@ -158,6 +158,8 @@ def collect_model(model, cfg, default_filter):
         return None
     augment = not info.get("augment", "False").startswith("False")   # older runs: no augmentation line
     name = f"{model}_{flt}_s{seed}" + ("" if augment or "augment" not in info else "_noaug")
+    if info.get("include_idle") == "True":
+        name += "_idle"
     out_dir = RESULTS / name
     summary = {"model": model, "filter": flt, "seed": int(seed), "config": name, "augment": augment}
 

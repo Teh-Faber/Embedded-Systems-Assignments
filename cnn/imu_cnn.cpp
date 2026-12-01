@@ -8,6 +8,7 @@
 
 typedef ap_fixed<24,12> acc_t;
 typedef ap_fixed<16,8,AP_RND,AP_SAT> norm_t;   // saturate instead of wrap at the input
+static constexpr int INPUT_DEPTH = WINDOW * N_CH;
 
 // ============================================================
 // ReLU
@@ -202,7 +203,7 @@ void imu_cnn(
     data_t logits_out[N_CLASSES]  // one score per class
 ){
 
-#pragma HLS INTERFACE m_axi port=input offset=slave bundle=gmem depth=1200
+#pragma HLS INTERFACE m_axi port=input offset=slave bundle=gmem depth=INPUT_DEPTH
 #pragma HLS INTERFACE s_axilite port=input bundle=control
 #pragma HLS INTERFACE s_axilite port=pred_out bundle=control
 #pragma HLS INTERFACE s_axilite port=logits_out bundle=control

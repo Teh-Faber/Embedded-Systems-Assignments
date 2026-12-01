@@ -26,6 +26,8 @@ import filter_model  # noqa: E402
 
 BRAM_BYTES = 16384
 CTRL_CLEAR_REQ, CTRL_CLEAR_ACK, CTRL_SW1 = 0, 1, 2
+CTRL_GYRO = 6
+GYRO_OVERRIDE = 1 << 16
 FILTER_ID = {"none": 0, "fir": 1, "iir": 2}
 
 
@@ -89,7 +91,13 @@ def main():
             time.sleep(0.0005)
             continue
         slot = k % slots
-        for i, v in enumerate(words(raw[k])):
+        # Override the raw gyro during trigger tests. The filtered ring
+        # stays deterministic, so the exact window can still be checked.
+        gyro = int(ctrl[CTRL_GYRO])
+        values = raw[k].copy() if gyro & GYRO_OVERRIDE else raw[k]
+        if gyro & GYRO_OVERRIDE:
+            values[3:] = [gyro & 0xFFFF, 0, 0]
+        for i, v in enumerate(words(values)):
             w(raw_off + 12 * slot + 4 * i, v)
         for i, v in enumerate(words(filt[k])):
             w(filt_off + 12 * slot + 4 * i, v)

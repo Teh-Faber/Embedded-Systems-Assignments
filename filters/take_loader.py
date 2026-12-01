@@ -22,6 +22,8 @@ import filter_model as fm
 RAW = ["raw_a_x", "raw_a_y", "raw_a_z", "raw_g_x", "raw_g_y", "raw_g_z"]
 FILT = [c.replace("raw_", "filt_") for c in RAW]
 KINDS = ("raw", "fir", "iir")
+GESTURE_CLASSES = ("circle", "square", "stroke", "triangle")
+IDLE_CLASSES = (*GESTURE_CLASSES, "idle")
 
 _design = None
 _run_cache = {}   # (stream path, kind) -> (index array, filtered int32[n][6], raw int32[n][6])
@@ -86,6 +88,62 @@ def load_class_takes(root, cname, kind):
                 raise RuntimeError(f"{path}: board {kind} output differs from filter_model.py")
         out.append({"name": path.name, "run": run, "data": data})
     return out
+
+
+def split_takes(root, classes, kind, window, val_fraction, test_fraction, seed, by_run=False):
+    """Keep the same split across both models. Optionally keep each recording run together."""
+    rng = np.random.RandomState(seed)
+    splits = {"train": [], "val": [], "test": []}
+    for label, name in enumerate(classes):
+        takes = [t for t in load_class_takes(root, name, kind) if len(t["data"]) >= window]
+        groups = {}
+        for take in takes:
+            if by_run and not take["run"]:
+                raise ValueError(f"{name}/{take['name']}: no recording run found")
+            group = take["run"] if by_run else take["name"]
+            groups.setdefault(group, []).append((take["data"], label, take["name"]))
+        keys = list(groups)
+        n_test = max(1, round(test_fraction * len(keys))) if by_run else round(test_fraction * len(keys))
+        n_val = max(1, round(val_fraction * len(keys))) if by_run else round(val_fraction * len(keys))
+        unit = "recording runs" if by_run else "takes"
+        if not n_test or not n_val or len(keys) <= n_test + n_val:
+            raise ValueError(f"{Path(root) / name}: {len(keys)} eligible {unit}. "
+                             f"Each split needs {name} recordings with at least {window} samples.")
+        order = rng.permutation(keys)
+        assignment = {"test": order[:n_test], "val": order[n_test:n_test + n_val],
+                      "train": order[n_test + n_val:]}
+        counts = {}
+        for split, indices in assignment.items():
+            rows = [take for key in indices for take in groups[key]]
+            splits[split].extend(rows)
+            counts[split] = len(rows)
+        print(f"[LOAD] {name}: {len(takes)} takes -> train {counts['train']}, "
+              f"val {counts['val']}, test {counts['test']}")
+    return splits
+
+
+def load_manifest_takes(root, classes, kind, window, split_ids):
+    """Load the selected whole takes in manifest order for either model."""
+    split_by_take = {take: split for split, takes in split_ids.items() for take in takes}
+    loaded = {}
+    split_by_run = {}
+    for label, name in enumerate(classes):
+        for take in load_class_takes(root, name, kind):
+            take_id = f"{name}/{take['name']}"
+            if take_id not in split_by_take:
+                continue
+            if len(take["data"]) < window:
+                raise ValueError(f"{take_id}: fewer than {window} samples")
+            if take["run"] is not None:
+                run = (name, take["run"])
+                split = split_by_take[take_id]
+                if split_by_run.setdefault(run, split) != split:
+                    raise ValueError(f"{name}/runs/{take['run']}: capture run crosses split boundaries")
+            loaded[take_id] = (take["data"], label, take["name"])
+    missing = split_by_take.keys() - loaded.keys()
+    if missing:
+        raise ValueError(f"Takes missing from {root}: {', '.join(sorted(missing))}")
+    return {split: [loaded[take] for take in take_ids] for split, take_ids in split_ids.items()}
 
 
 def augment_windows(windows, rng, scale=0.10, noise=0.02):

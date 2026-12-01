@@ -31,11 +31,12 @@ static std::string vectors_path()
 }
 
 // Same order as CLASS_FOLDERS in train_cnn.py
-static const char* CLASS_NAMES[N_CLASSES] = {
+static const char* CLASS_NAMES[] = {
     "circle",
     "square",
     "stroke",
-    "triangle"
+    "triangle",
+    "idle"
 };
 
 // Print per-window results

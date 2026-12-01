@@ -59,11 +59,17 @@ VERSION = 1
 HEADER = struct.Struct("<HBBI")
 DIAGNOSTIC, DFX_TIMING = 3, 4
 IMU_COMMAND, IMU_INFER, IMU_INFO, IMU_SAMPLES, IMU_WINDOW, IMU_RESULT = 16, 17, 18, 19, 20, 21
+IMU_LIVE_STATE, LIVE_ID_BIT = 22, 1 << 31
 CMD_INFO, CMD_STREAM_START, CMD_STREAM_STOP, CMD_CLEAR, CMD_WINDOW = 0, 1, 2, 3, 4
+CMD_LIVE_CONFIG = 5
 INFO = struct.Struct("<BBHHHIIIIBBBB")
 SAMPLES_HEAD = struct.Struct("<IIB")
 RECORD = struct.Struct("<I6h6h")
 RESULT_HEAD = struct.Struct("<BBBBIII")
+LIVE_STATE = struct.Struct("<BBBBIII")
+LIVE_PHASES = ["off", "ready", "capturing", "running", "done", "error"]
+LIVE_TRIGGER_GYRO = 1
+NO_WINDOW_INDEX = 0xFFFFFFFF
 MODELS = {1: "cnn", 2: "snn"}
 MODEL_MASKS = {"cnn": 1, "snn": 2, "both": 3}
 FILTERS = {0: "none", 1: "fir", 2: "iir"}
@@ -75,6 +81,8 @@ STATUS_NAMES = {
     4: "inference failed or timed out", 5: "unsupported version", 6: "unsupported message type",
     7: "truncated request", 9: "SW1 is high (live mode): PC inference refused",
     10: "IMU capture not ready", 11: "unknown command",
+    12: "capture samples lost", 13: "capture cancelled",
+    14: "capture timed out", 15: "invalid live settings",
 }
 
 
@@ -82,14 +90,27 @@ class BoardError(Exception):
     pass
 
 
+def decode_result(body):
+    model, status, cls, n, infer_us, prep_us, end = RESULT_HEAD.unpack_from(body)
+    scores = list(struct.unpack_from(f"<{n}i", body, RESULT_HEAD.size))
+    result = {
+        "status": status, "status_text": STATUS_NAMES.get(status, str(status)),
+        "class_id": cls if status == 0 else None, "infer_us": infer_us,
+        "prep_us": prep_us, "scores": scores if status == 0 else None,
+    }
+    if end != NO_WINDOW_INDEX:
+        result["window_end"] = end
+    return MODELS[model], result
+
+
 class Board:
-    """Serial link with a reader thread. Sample frames go to self.samples,
-    every other reply to self.replies."""
+    """Route sample frames, unsolicited live events and command replies separately."""
 
     def __init__(self, port, baud=DEFAULT_BAUD):
         self.ser = serial.Serial(port, baud, timeout=0.05)
         self.ser.reset_input_buffer()
         self.samples = queue.Queue()
+        self.live_events = queue.Queue()
         self.replies = queue.Queue()
         self.next_id = 1
         self.stop = threading.Event()
@@ -122,12 +143,14 @@ class Board:
                 continue    # garbage that looked like a start byte
             if kind == IMU_SAMPLES:
                 self.samples.put(body)
+            elif kind in (IMU_LIVE_STATE, IMU_RESULT, DFX_TIMING) and ident & LIVE_ID_BIT:
+                self.live_events.put((kind, ident, body))
             else:
                 self.replies.put((kind, ident, body))
 
     def send(self, kind, body):
         ident = self.next_id
-        self.next_id += 1
+        self.next_id = ident % (LIVE_ID_BIT - 1) + 1
         self.ser.write(REQUEST_START + HEADER.pack(len(body), VERSION, kind, ident) + body)
         return ident
 
@@ -145,11 +168,16 @@ class Board:
                 return kind, body
 
     def command(self, cmd, arg=None, timeout=3.0):
-        body = bytes([cmd]) if arg is None else bytes([cmd, arg])
+        payload = b"" if arg is None else bytes([arg]) if isinstance(arg, int) else arg
+        body = bytes([cmd]) + payload
         kind, body = self.reply(self.send(IMU_COMMAND, body), timeout)
         if kind == DIAGNOSTIC and body[0] != 0:
             raise BoardError(STATUS_NAMES.get(body[0], f"status {body[0]}"))
         return kind, body
+
+    def configure_live(self, mask, high, low, pre_samples):
+        body = struct.pack("<BBHHH", mask, LIVE_TRIGGER_GYRO, high, low, pre_samples)
+        self.command(CMD_LIVE_CONFIG, body)
 
     def info(self):
         kind, body = self.command(CMD_INFO)
@@ -167,6 +195,7 @@ class Board:
         d["filter_errors"] = (st >> 16) & 0xFF
         d["overruns"] = (st >> 24) & 0xFF
         d["who_am_i"] = f"0x{d['sensor'] & 0xFF:02X}"
+        d["n_classes"] = 5 if d["app_version"] >= 3 else 4
         return d
 
     def window(self):
@@ -193,14 +222,9 @@ class Board:
                 continue
             if kind != IMU_RESULT:
                 raise BoardError(f"unexpected reply type {kind}")
-            model, status, cls, n, infer_us, prep_us, win = RESULT_HEAD.unpack_from(body)
-            scores = list(struct.unpack_from(f"<{n}i", body, RESULT_HEAD.size))
-            results[MODELS[model]] = {
-                "status": status, "status_text": STATUS_NAMES.get(status, str(status)),
-                "class_id": cls if status == 0 else None, "infer_us": infer_us,
-                "prep_us": prep_us, "scores": scores if status == 0 else None,
-            }
-            pending.discard(model)
+            model, result = decode_result(body)
+            results[model] = result
+            pending.discard(MODEL_MASKS[model])
         return results, dfx
 
 
@@ -580,11 +604,12 @@ def cmd_infer(args):
         window = None
     b = Board(args.port, args.baud)
     try:
+        n_classes = b.info()["n_classes"] if args.classes is None else args.classes
         if window is None:
             _, window = b.window()
             print(f"using the board's current window ({len(window)} samples)")
         t0 = time.monotonic()
-        results, dfx = b.infer(window, MODEL_MASKS[args.models], args.classes)
+        results, dfx = b.infer(window, MODEL_MASKS[args.models], n_classes)
         rtt = (time.monotonic() - t0) * 1000
     finally:
         b.close()
@@ -633,7 +658,7 @@ def main():
     i.add_argument("--column", choices=["filt", "raw"], default="filt")
     i.add_argument("--n-samples", type=int, default=0, help="use the last n rows of the CSV")
     i.add_argument("--models", choices=sorted(MODEL_MASKS), default="cnn")
-    i.add_argument("--classes", type=int, default=5, help="number of model outputs to read")
+    i.add_argument("--classes", type=int, help="number of outputs to read (default: model's class count)")
     i.add_argument("--json", help="also save the results here")
 
     args = p.parse_args()

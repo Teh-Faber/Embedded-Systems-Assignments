@@ -43,7 +43,7 @@ static std::vector<std::vector<double> > read_python_spikes(const std::string &p
     return rows;
 }
 
-static const int N_IN = WINDOW * N_CH;   // 1200
+static const int N_IN = WINDOW * N_CH;
 
 // Same names and order as CLASS_FOLDERS in snn_mlp.py.
 static const char* class_name(int label)
@@ -52,6 +52,7 @@ static const char* class_name(int label)
     if (label == 1) return "square";
     if (label == 2) return "stroke";
     if (label == 3) return "triangle";
+    if (label == 4) return "idle";
     return "unknown";
 }
 
