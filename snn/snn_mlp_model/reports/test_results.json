@@ -6,36 +6,56 @@
     "circle",
     "square",
     "stroke",
-    "triangle"
+    "triangle",
+    "idle"
   ],
-  "test_accuracy": 0.7,
+  "test_accuracy": 0.6933333333333334,
+  "macro_f1": 0.6864669738863287,
+  "idle_false_gesture_rate": 0.0,
+  "spikes_per_window": {
+    "input": 121.85333333333334,
+    "layer1": 1746.6,
+    "layer2": 2289.92,
+    "layer3": 274.58666666666664
+  },
   "confusion": [
     [
-      9,
-      2,
-      0,
-      19
-    ],
-    [
-      1,
-      25,
-      1,
-      3
-    ],
-    [
+      5,
       0,
       0,
-      30,
+      10,
       0
     ],
     [
-      1,
-      8,
-      1,
-      20
+      4,
+      11,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      15,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      0,
+      6,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      15
     ]
   ],
-  "best_epoch": 92,
-  "best_val_acc": 0.7916666666666666,
-  "n_test_windows": 120
+  "best_epoch": 42,
+  "best_val_acc": 0.7066666666666667,
+  "n_test_windows": 75
 }

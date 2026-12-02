@@ -2,19 +2,19 @@
   "generated_by": "filters/design_filters.py",
   "args": {
     "fs": 104,
-    "window_s": 2.0,
-    "n_samples": 200,
+    "window_s": 2.5,
+    "n_samples": 250,
     "accel_fs_g": 4,
     "gyro_fs_dps": 500,
     "fir_taps": 31,
     "fir_cutoff": 9.4,
     "iir_order": 4,
     "iir_cutoff": 8.0,
-    "no_plot": false
+    "no_plot": true
   },
   "fs_hz": 104,
-  "window_s": 2.0,
-  "n_samples": 200,
+  "window_s": 2.5,
+  "n_samples": 250,
   "channels": [
     "a_x",
     "a_y",

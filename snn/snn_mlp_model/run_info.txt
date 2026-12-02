@@ -1,16 +1,18 @@
 root=/home/morten/workspace/Embedded-Systems-Assignments/data/imu
-classes=['circle', 'square', 'stroke', 'triangle']
+classes=['circle', 'square', 'stroke', 'triangle', 'idle']
+include_idle=True
 channels=['fir_a_x', 'fir_a_y', 'fir_a_z', 'fir_g_x', 'fir_g_y', 'fir_g_z']
 filter=fir
-window=200 stride=10
+window=250 stride=10
 augment=False aug_stride=2 aug_scale=0.1 aug_noise=0.02
 splits=per class by take, val=0.15 test=0.15, seed=42
 torch=2.15.0+cu132
-T=200
+T=250
 delta_threshold_std=0.5
-delta_threshold_raw=[506, 760, 503, 211, 455, 810]
+delta_threshold_raw=[481, 688, 3235, 188, 406, 724]
+beta=0.9
 n_features_per_timestep=12
-input_shape=[200, 12]
+input_shape=[250, 12]
 model_type=snn
 feature_type=imu_delta_on_off
 subset_size=1000000000
@@ -18,10 +20,11 @@ batch_size=32
 epochs=100
 lr=0.001
 seed=42
-architecture=SNN snn_mlp [T=200, 12] -> 64 -> 32 -> 4 with LIF3
+architecture=SNN snn_mlp [T=250, 12] -> 64 -> 32 -> 5 with LIF3
 spike_penalty_weight=1e-05
 early_exit_confidence=0.7
+validation_early_exit=False
 device=cpu
 output_lif_layer=True
-loss_output=final_lif3_membrane_potential
+loss_output=mean_lif3_membrane_potential
 spike_penalty_layers=lif1,lif2,lif3

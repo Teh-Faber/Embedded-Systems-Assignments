@@ -1,3 +1,3 @@
-#define CNN_WINDOW 200
-#define CNN_CLASSES 4
-#define CNN_BIN 20
+#define CNN_WINDOW 250
+#define CNN_CLASSES 5
+#define CNN_BIN 25
