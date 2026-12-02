@@ -1,0 +1,96 @@
+{
+  "window": 250,
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "filter": "fir",
+  "seed": 42,
+  "beta": 0.9,
+  "stride": 10,
+  "encoder_thresholds": [
+    481,
+    688,
+    3235,
+    188,
+    406,
+    724
+  ],
+  "selected_epoch": 6,
+  "validation_accuracy_fixed_point": 0.6266666666666667,
+  "loss_count_divisor": 10.0,
+  "n_test_windows": 75,
+  "test_fingerprint": "d20bd0a169a7f4e7d34a30870d73977096d40db9371f7a5e01c7fcfb5117efe6",
+  "test_fixed_point": {
+    "accuracy": 0.4666666666666667,
+    "idle_to_gesture": 0,
+    "gesture_to_idle": 0,
+    "confusion": [
+      [
+        3,
+        5,
+        1,
+        6,
+        0
+      ],
+      [
+        3,
+        10,
+        0,
+        2,
+        0
+      ],
+      [
+        6,
+        1,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        15
+      ]
+    ]
+  },
+  "active_steps_mean_by_layer": {
+    "circle": [
+      92.86666666666666,
+      83.2,
+      73.86666666666666
+    ],
+    "square": [
+      138.06666666666666,
+      131.2,
+      120.6
+    ],
+    "stroke": [
+      46.86666666666667,
+      41.0,
+      36.2
+    ],
+    "triangle": [
+      112.2,
+      106.4,
+      92.93333333333334
+    ],
+    "idle": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}

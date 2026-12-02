@@ -1,0 +1,655 @@
+{
+  "data_sha256": "5d004320d72ab6ddf9d07b6064a5b6fc44661e22a256f64226b771d9dc3dafad",
+  "window": 250,
+  "filter": "fir",
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "split": "saved take split (pilot)",
+  "eval_stride": 10,
+  "sweep": "delta-threshold",
+  "seeds": [
+    42
+  ],
+  "epochs": 20,
+  "from_sweeps": [
+    "experiments\\snn_event\\build\\tuning\\stride"
+  ],
+  "batch_size": 32,
+  "device": "cpu",
+  "torch": "2.15.0+cpu",
+  "ranking": {
+    "base": [
+      {
+        "settings": {
+          "stride": 10,
+          "delta_threshold": 0.35,
+          "beta": 0.9,
+          "lr": 0.001,
+          "augmentation": "off"
+        },
+        "runs": [
+          {
+            "seed": 42,
+            "settings": {
+              "stride": 10,
+              "delta_threshold": 0.35,
+              "beta": 0.9,
+              "lr": 0.001,
+              "augmentation": "off"
+            },
+            "epochs": 20,
+            "best_epoch": 16,
+            "train_windows": 350,
+            "train_windows_per_epoch": 350,
+            "thresholds": [
+              337,
+              482,
+              2265,
+              132,
+              285,
+              506
+            ],
+            "validation": {
+              "accuracy": 0.64,
+              "balanced_accuracy": 0.64,
+              "gesture_accuracy": 0.55,
+              "idle_recall": 1.0,
+              "gesture_to_idle": 5,
+              "idle_to_gesture": 0,
+              "confusion": [
+                [
+                  5,
+                  6,
+                  0,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  6,
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  8,
+                  0,
+                  5
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  14,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  15
+                ]
+              ]
+            },
+            "validation_history": [
+              0.2,
+              0.4,
+              0.2,
+              0.4,
+              0.48,
+              0.4,
+              0.4666666666666666,
+              0.4133333333333333,
+              0.49333333333333335,
+              0.5599999999999999,
+              0.5466666666666666,
+              0.4666666666666666,
+              0.5466666666666666,
+              0.49333333333333335,
+              0.5066666666666666,
+              0.64,
+              0.48,
+              0.5466666666666666,
+              0.5199999999999999,
+              0.64
+            ],
+            "checkpoint": "base_01_s42.pt"
+          }
+        ],
+        "val_balanced_mean": 0.64,
+        "val_balanced_std": null,
+        "val_gesture_mean": 0.55
+      },
+      {
+        "settings": {
+          "stride": 10,
+          "delta_threshold": 0.5,
+          "beta": 0.9,
+          "lr": 0.001,
+          "augmentation": "off"
+        },
+        "runs": [
+          {
+            "seed": 42,
+            "settings": {
+              "stride": 10,
+              "delta_threshold": 0.5,
+              "beta": 0.9,
+              "lr": 0.001,
+              "augmentation": "off"
+            },
+            "epochs": 20,
+            "best_epoch": 13,
+            "train_windows": 350,
+            "train_windows_per_epoch": 350,
+            "thresholds": [
+              481,
+              688,
+              3235,
+              188,
+              406,
+              724
+            ],
+            "validation": {
+              "accuracy": 0.5866666666666667,
+              "balanced_accuracy": 0.5866666666666667,
+              "gesture_accuracy": 0.48333333333333334,
+              "idle_recall": 1.0,
+              "gesture_to_idle": 5,
+              "idle_to_gesture": 0,
+              "confusion": [
+                [
+                  0,
+                  7,
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  0,
+                  8,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  9,
+                  1,
+                  5
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  13,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  15
+                ]
+              ]
+            },
+            "validation_history": [
+              0.2,
+              0.2,
+              0.18666666666666668,
+              0.10666666666666666,
+              0.48,
+              0.49333333333333335,
+              0.4533333333333333,
+              0.4533333333333333,
+              0.5066666666666666,
+              0.5066666666666666,
+              0.49333333333333335,
+              0.48,
+              0.5866666666666667,
+              0.4666666666666666,
+              0.48,
+              0.5733333333333334,
+              0.4666666666666667,
+              0.52,
+              0.4800000000000001,
+              0.52
+            ],
+            "checkpoint": "base_02_s42.pt"
+          }
+        ],
+        "val_balanced_mean": 0.5866666666666667,
+        "val_balanced_std": null,
+        "val_gesture_mean": 0.48333333333333334
+      },
+      {
+        "settings": {
+          "stride": 10,
+          "delta_threshold": 0.65,
+          "beta": 0.9,
+          "lr": 0.001,
+          "augmentation": "off"
+        },
+        "runs": [
+          {
+            "seed": 42,
+            "settings": {
+              "stride": 10,
+              "delta_threshold": 0.65,
+              "beta": 0.9,
+              "lr": 0.001,
+              "augmentation": "off"
+            },
+            "epochs": 20,
+            "best_epoch": 15,
+            "train_windows": 350,
+            "train_windows_per_epoch": 350,
+            "thresholds": [
+              626,
+              895,
+              4206,
+              245,
+              528,
+              941
+            ],
+            "validation": {
+              "accuracy": 0.5733333333333334,
+              "balanced_accuracy": 0.5733333333333334,
+              "gesture_accuracy": 0.4666666666666667,
+              "idle_recall": 1.0,
+              "gesture_to_idle": 5,
+              "idle_to_gesture": 0,
+              "confusion": [
+                [
+                  5,
+                  7,
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  8,
+                  0,
+                  5
+                ],
+                [
+                  4,
+                  1,
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  15
+                ]
+              ]
+            },
+            "validation_history": [
+              0.2,
+              0.2,
+              0.2,
+              0.3466666666666667,
+              0.4533333333333333,
+              0.4666666666666667,
+              0.49333333333333335,
+              0.52,
+              0.4133333333333333,
+              0.48,
+              0.5333333333333333,
+              0.44000000000000006,
+              0.5599999999999999,
+              0.42666666666666664,
+              0.5733333333333334,
+              0.5733333333333334,
+              0.49333333333333335,
+              0.5466666666666666,
+              0.5466666666666666,
+              0.5733333333333334
+            ],
+            "checkpoint": "base_03_s42.pt"
+          }
+        ],
+        "val_balanced_mean": 0.5733333333333334,
+        "val_balanced_std": null,
+        "val_gesture_mean": 0.4666666666666667
+      }
+    ],
+    "event": [
+      {
+        "settings": {
+          "stride": 10,
+          "delta_threshold": 0.35,
+          "beta": 0.9,
+          "lr": 0.001,
+          "augmentation": "off"
+        },
+        "runs": [
+          {
+            "seed": 42,
+            "settings": {
+              "stride": 10,
+              "delta_threshold": 0.35,
+              "beta": 0.9,
+              "lr": 0.001,
+              "augmentation": "off"
+            },
+            "epochs": 20,
+            "best_epoch": 6,
+            "train_windows": 350,
+            "train_windows_per_epoch": 350,
+            "thresholds": [
+              337,
+              482,
+              2265,
+              132,
+              285,
+              506
+            ],
+            "validation": {
+              "accuracy": 0.6666666666666666,
+              "balanced_accuracy": 0.6666666666666666,
+              "gesture_accuracy": 0.5833333333333334,
+              "idle_recall": 1.0,
+              "gesture_to_idle": 0,
+              "idle_to_gesture": 0,
+              "confusion": [
+                [
+                  7,
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  12,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  14,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  15
+                ]
+              ]
+            },
+            "validation_history": [
+              0.44000000000000006,
+              0.48,
+              0.6,
+              0.6,
+              0.6266666666666667,
+              0.6666666666666666,
+              0.64,
+              0.6,
+              0.6266666666666667,
+              0.6133333333333333,
+              0.6533333333333333,
+              0.6133333333333333,
+              0.64,
+              0.6,
+              0.64,
+              0.6666666666666666,
+              0.5733333333333334,
+              0.64,
+              0.64,
+              0.6
+            ],
+            "checkpoint": "event_01_s42.pt"
+          }
+        ],
+        "val_balanced_mean": 0.6666666666666666,
+        "val_balanced_std": null,
+        "val_gesture_mean": 0.5833333333333334
+      },
+      {
+        "settings": {
+          "stride": 10,
+          "delta_threshold": 0.5,
+          "beta": 0.9,
+          "lr": 0.001,
+          "augmentation": "off"
+        },
+        "runs": [
+          {
+            "seed": 42,
+            "settings": {
+              "stride": 10,
+              "delta_threshold": 0.5,
+              "beta": 0.9,
+              "lr": 0.001,
+              "augmentation": "off"
+            },
+            "epochs": 20,
+            "best_epoch": 8,
+            "train_windows": 350,
+            "train_windows_per_epoch": 350,
+            "thresholds": [
+              481,
+              688,
+              3235,
+              188,
+              406,
+              724
+            ],
+            "validation": {
+              "accuracy": 0.6266666666666667,
+              "balanced_accuracy": 0.6266666666666667,
+              "gesture_accuracy": 0.5333333333333333,
+              "idle_recall": 1.0,
+              "gesture_to_idle": 0,
+              "idle_to_gesture": 0,
+              "confusion": [
+                [
+                  5,
+                  7,
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  1,
+                  14,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  12,
+                  1,
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  0,
+                  11,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  15
+                ]
+              ]
+            },
+            "validation_history": [
+              0.4533333333333333,
+              0.4666666666666666,
+              0.5599999999999999,
+              0.5599999999999999,
+              0.5466666666666666,
+              0.5466666666666666,
+              0.5599999999999999,
+              0.6266666666666667,
+              0.5733333333333334,
+              0.5866666666666667,
+              0.5599999999999999,
+              0.5333333333333333,
+              0.5066666666666666,
+              0.5333333333333333,
+              0.38666666666666666,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.44000000000000006,
+              0.42666666666666664,
+              0.4
+            ],
+            "checkpoint": "event_02_s42.pt"
+          }
+        ],
+        "val_balanced_mean": 0.6266666666666667,
+        "val_balanced_std": null,
+        "val_gesture_mean": 0.5333333333333333
+      },
+      {
+        "settings": {
+          "stride": 10,
+          "delta_threshold": 0.65,
+          "beta": 0.9,
+          "lr": 0.001,
+          "augmentation": "off"
+        },
+        "runs": [
+          {
+            "seed": 42,
+            "settings": {
+              "stride": 10,
+              "delta_threshold": 0.65,
+              "beta": 0.9,
+              "lr": 0.001,
+              "augmentation": "off"
+            },
+            "epochs": 20,
+            "best_epoch": 7,
+            "train_windows": 350,
+            "train_windows_per_epoch": 350,
+            "thresholds": [
+              626,
+              895,
+              4206,
+              245,
+              528,
+              941
+            ],
+            "validation": {
+              "accuracy": 0.5066666666666667,
+              "balanced_accuracy": 0.5066666666666666,
+              "gesture_accuracy": 0.38333333333333336,
+              "idle_recall": 1.0,
+              "gesture_to_idle": 1,
+              "idle_to_gesture": 0,
+              "confusion": [
+                [
+                  6,
+                  7,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  6,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  3,
+                  0,
+                  12,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  15
+                ]
+              ]
+            },
+            "validation_history": [
+              0.37333333333333335,
+              0.49333333333333335,
+              0.49333333333333335,
+              0.49333333333333335,
+              0.49333333333333335,
+              0.49333333333333335,
+              0.5066666666666666,
+              0.5066666666666666,
+              0.4133333333333333,
+              0.5066666666666666,
+              0.48,
+              0.48,
+              0.4533333333333333,
+              0.4666666666666667,
+              0.4533333333333333,
+              0.42666666666666664,
+              0.4666666666666667,
+              0.48,
+              0.42666666666666664,
+              0.49333333333333335
+            ],
+            "checkpoint": "event_03_s42.pt"
+          }
+        ],
+        "val_balanced_mean": 0.5066666666666666,
+        "val_balanced_std": null,
+        "val_gesture_mean": 0.38333333333333336
+      }
+    ]
+  }
+}

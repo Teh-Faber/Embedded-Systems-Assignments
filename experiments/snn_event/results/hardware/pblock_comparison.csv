@@ -1,0 +1,5 @@
+resource,baseline_used,event_used,available,event_minus_baseline,change_pct
+LUT,6705,4146,36400,-2559,-38.17
+FF,6064,5333,72800,-731,-12.05
+BRAM tile,5.5,7.5,100,2,36.36
+DSP,8,8,160,0,0.00

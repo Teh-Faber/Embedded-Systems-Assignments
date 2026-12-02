@@ -1,0 +1,25 @@
+{
+  "data_sha256": "5d004320d72ab6ddf9d07b6064a5b6fc44661e22a256f64226b771d9dc3dafad",
+  "window": 250,
+  "filter": "fir",
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "split": "saved take split (pilot)",
+  "eval_stride": 10,
+  "sweep": "beta",
+  "seeds": [
+    42
+  ],
+  "epochs": 20,
+  "from_sweeps": [
+    "experiments\\snn_event\\build\\tuning\\delta-threshold"
+  ],
+  "batch_size": 32,
+  "device": "cpu",
+  "torch": "2.15.0+cpu"
+}
