@@ -67,6 +67,15 @@ _ap.add_argument("--seed", type=int, default=42, help="training seed (the data s
 _ap.add_argument("--no-augment", action="store_true", help="train on the real windows only")
 _ap.add_argument("--include-idle", action="store_true", help="train idle as class 4")
 _ap.add_argument("--data-root", "--data-dir", type=Path, help="directory containing the class folders")
+# Model selection (defaults = the original behaviour)
+_ap.add_argument("--monitor", choices=["val_loss", "val_accuracy"], default="val_loss",
+                 help="what early stopping and the LR schedule watch (default val_loss)")
+_ap.add_argument("--patience", type=int, default=5, help="early stopping patience in epochs (default 5)")
+_ap.add_argument("--lr-patience", type=int, default=2, help="epochs without improvement before the LR halves (default 2)")
+# Regularisation (training only; the exported weights and the HLS IP are unchanged)
+_ap.add_argument("--dropout", type=float, default=0.0, help="dropout before the classifier, 0 = off (default)")
+_ap.add_argument("--l2", type=float, default=0.0, help="L2 weight decay on all conv weights, 0 = off (default)")
+_ap.add_argument("--tag", default="", help="suffix for the results folder, to keep experiments apart")
 _split = _ap.add_mutually_exclusive_group()
 _split.add_argument("--split-by-run", action="store_true", help="keep every recording run in one split")
 _split.add_argument("--split-manifest", type=Path, help="take,group,split CSV for all five classes including idle")
@@ -82,8 +91,9 @@ print("GPUs:", tf.config.list_physical_devices("GPU"))
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import (
     Conv1D, DepthwiseConv1D, BatchNormalization, Activation,
-    MaxPooling1D, AveragePooling1D, GlobalAveragePooling1D
+    MaxPooling1D, AveragePooling1D, GlobalAveragePooling1D, Dropout
 )
+from tensorflow.keras import regularizers
 from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
 
 from sklearn.utils import shuffle
@@ -116,7 +126,8 @@ AUG_SCALE = 0.10        # movement around the window mean scaled by 1 +- 10 % pe
 AUG_NOISE = 0.02        # Gaussian noise, 2 % of the channel's std
 
 INCLUDE_IDLE = ARGS.include_idle or ARGS.split_manifest is not None
-CONFIG = f"cnn_{FILTER}_s{seed}" + ("" if AUGMENT else "_noaug") + ("_idle" if INCLUDE_IDLE else "")
+CONFIG = f"cnn_{FILTER}_s{seed}" + ("" if AUGMENT else "_noaug") + ("_idle" if INCLUDE_IDLE else "") \
+    + (f"_{ARGS.tag}" if ARGS.tag else "")
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results" / CONFIG
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "filters"))
@@ -191,10 +202,11 @@ def build_model(num_classes: int):
     """
     BN_MOM = 0.9
     BN_EPS = 1e-3
+    reg = regularizers.l2(ARGS.l2) if ARGS.l2 > 0 else None   # --l2, off by default
 
-    return Sequential([
+    layers = [
         # (200,6) -> (200,16)
-        Conv1D(16, 3, padding="same", use_bias=False,
+        Conv1D(16, 3, padding="same", use_bias=False, kernel_regularizer=reg,
                input_shape=(WINDOW, N_CH), name="conv1"),
         BatchNormalization(momentum=BN_MOM, epsilon=BN_EPS, name="bn1"),
         Activation("relu", name="relu1"),
@@ -203,28 +215,33 @@ def build_model(num_classes: int):
         MaxPooling1D(2, name="pool1"),
 
         # DW: (100,16) -> (100,16)
-        DepthwiseConv1D(3, padding="same", use_bias=False, name="dw3x3"),
+        DepthwiseConv1D(3, padding="same", use_bias=False, depthwise_regularizer=reg, name="dw3x3"),
         BatchNormalization(momentum=BN_MOM, epsilon=BN_EPS, name="bn_dw"),
         Activation("relu", name="relu_dw"),
 
         # PW: (100,16) -> (100,BOTTLENECK_CH)
-        Conv1D(BOTTLENECK_CH, 1, padding="same", use_bias=False, name="pw1x1"),
+        Conv1D(BOTTLENECK_CH, 1, padding="same", use_bias=False, kernel_regularizer=reg, name="pw1x1"),
         BatchNormalization(momentum=BN_MOM, epsilon=BN_EPS, name="bn_pw"),
         Activation("relu", name="relu_pw"),
 
         # bins: (100,CH) -> (5,CH) because pool=20
         AveragePooling1D(pool_size=BINS_POOL_SIZE, name="pool_bins"),
-
+    ]
+    # --dropout: active only during training, so inference and the HLS IP are unchanged
+    if ARGS.dropout > 0:
+        layers.append(Dropout(ARGS.dropout, name="drop_bins"))
+    layers += [
         # cls logits per bin: (5,CH) -> (5,num_classes)
         # NO BN here; keep logits linear
-        Conv1D(num_classes, 1, padding="same", use_bias=True, name="cls_1x1"),
+        Conv1D(num_classes, 1, padding="same", use_bias=True, kernel_regularizer=reg, name="cls_1x1"),
 
         # GAP over 5 bins -> (num_classes,)
         GlobalAveragePooling1D(name="gap_logits"),
 
         # training only
         Activation("softmax", name="softmax"),
-    ])
+    ]
+    return Sequential(layers)
 
 
 # ---------------------- Saving helpers ----------------------
@@ -463,6 +480,8 @@ def main():
         f.write(f"batch={BATCH}\n")
         f.write(f"epochs={EPOCHS}\n")
         f.write(f"lr={LR}\n")
+        f.write(f"monitor={ARGS.monitor} patience={ARGS.patience} lr_patience={ARGS.lr_patience}\n")
+        f.write(f"dropout={ARGS.dropout} l2={ARGS.l2} tag={ARGS.tag}\n")
         f.write(f"bottleneck_ch={BOTTLENECK_CH}\n")
         f.write(f"bins_pool_size={BINS_POOL_SIZE}\n")
         f.write(f"n_bins={n_bins}\n")
@@ -513,8 +532,9 @@ def main():
     model.summary()
 
     callbacks = [
-        EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True),
-        ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2, min_lr=1e-6),
+        # --monitor / --patience / --lr-patience (defaults: val_loss, 5, 2)
+        EarlyStopping(monitor=ARGS.monitor, patience=ARGS.patience, restore_best_weights=True),
+        ReduceLROnPlateau(monitor=ARGS.monitor, factor=0.5, patience=ARGS.lr_patience, min_lr=1e-6),
     ]
 
     history = model.fit(

@@ -449,14 +449,41 @@ def wait_key(stream, keys, allowed):
         stream.pump(0.02)
 
 
+# Terminal colours for the record prompts (plain text when the output is not a terminal)
+_TTY = sys.stdout.isatty()
+BOLD, GREEN, YELLOW, RESET = (("\033[1m", "\033[1;32m", "\033[1;33m", "\033[0m") if _TTY else ("",) * 4)
+
+
+def banner(label, takes, seconds, out):
+    """Big header at the start of a recording run: which shape, how many takes."""
+    line = "=" * 46
+    print(f"\n{line}\n  {BOLD}RECORDING:  {label.upper()}{RESET}   ({takes} takes of {seconds:g} s)\n"
+          f"  saved to {out}\n{line}")
+
+
 def countdown(stream):
-    print("  3", end="", flush=True)
+    print(f"  {YELLOW}hold still{RESET}  3", end="", flush=True)
     for c in (2, 1, "GO"):
         t0 = time.monotonic()
         while time.monotonic() - t0 < 1.0:
             stream.pump(0.02)
-        print(f" {c}", end="", flush=True)
+        print(f" {GREEN}{c}{RESET}" if c == "GO" else f" {c}", end="", flush=True)
     print()
+
+
+def record_bar(stream, t_start, span, seconds, width=30):
+    """Wait for the end of a take (PL time t_start + span) and show a progress bar meanwhile."""
+    deadline = time.monotonic() + seconds + 5
+    t_end = t_start + span
+    while not stream.rows or stream.rows[-1][1] < t_end:
+        if time.monotonic() > deadline:
+            raise BoardError("samples stopped arriving (sensor unplugged? see `info`)")
+        stream.pump()
+        done = min(max((stream.rows[-1][1] - t_start) / span, 0.0), 1.0) if stream.rows else 0.0
+        n = round(done * width)
+        print(f"\r  {GREEN}{'█' * n}{RESET}{'░' * (width - n)}  {done * seconds:4.1f} / {seconds:g} s",
+              end="", flush=True)
+    print(f"\r  {GREEN}{'█' * width}{RESET}  {seconds:g} / {seconds:g} s  done{' ' * 6}")
 
 
 def free_take_number(folder, label):
@@ -487,10 +514,11 @@ def cmd_record(args):
         print(f"sample rate {rate_hz(s.rows):.2f} Hz (PL timestamps; nominal {info['odr_hz']} Hz)")
         span = round(args.seconds * 1e6)        # length of a take in PL microseconds
         folder.mkdir(parents=True, exist_ok=True)
+        banner(args.label, args.takes, args.seconds, folder)
         with Keys() as keys:
             while len(saved) < args.takes:
                 name = f"{args.label}_{free_take_number(folder, args.label):03d}"
-                head = f"take {len(saved) + 1}/{args.takes} ({name})"
+                head = f"\n{BOLD}{args.label.upper()}{RESET}  take {len(saved) + 1}/{args.takes} ({name})"
                 if args.auto:
                     print(head)
                     countdown(s)
@@ -504,7 +532,7 @@ def cmd_record(args):
                 start = s.last_index() + 1
                 s.wait_until(start, 5)
                 t_start = s.time_of(start)
-                s.wait_time(t_start + span, args.seconds + 5)
+                record_bar(s, t_start, span, args.seconds)   # waits for the end of the take, with a progress bar
                 sel = [r for r in s.rows if r[0] >= start and r[1] < t_start + span]
                 # complete: no sample of the take was lost on the way to the PC
                 complete = sel[0][0] == start and sel[-1][0] - sel[0][0] + 1 == len(sel)
