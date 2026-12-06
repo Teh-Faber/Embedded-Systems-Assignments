@@ -38,9 +38,9 @@ Both filters are designed by `filters/design_filters.py` and have their −3 dB 
 |---|---|---|
 | Sensor output data rate | 104 Hz nominal (CTRL1_XL = 0x40, CTRL2_G = 0x44); 97.6 Hz measured on the test board | `design_filters.py --fs` |
 | Ranges | ±4 g (0.122 mg/LSB), ±500 dps (17.5 mdps/LSB) | `--accel-fs-g`, `--gyro-fs-dps` |
-| Window | 200 samples (about 2 s at 97.6 Hz) | `--n-samples` (0: `--fs` × `--window-s`) |
+| Window | 250 samples (about 2.56 s at 97.6 Hz) on main | `--n-samples` (0: `--fs` × `--window-s`) |
 | Channel order | a_x, a_y, a_z, g_x, g_y, g_z, int16 raw sensor units | fixed |
-| Ring length | 201 slots (window + 1, see below) | derived |
+| Ring length | 251 slots (window + 1, see below) | derived |
 
 The PL polls the sensor's STATUS_REG every 100 µs and reads the 12 data bytes in one burst when both accel and gyro have new data. Every sensor sample is read exactly once at the sensor's own rate, so there are no duplicates or drops when the sensor's clock and the FPGA's differ. The sensor's internal digital low-pass at ODR/2 is the anti-aliasing filter (lab 6, part 4), since nothing is decimated in the PL. With BDU set, accel and gyro of one sample belong together. The gyro range is ±500 dps instead of assignment 1's ±250, because fast wrist turns while drawing exceed 250 dps.
 
@@ -170,11 +170,11 @@ The window goes to the accelerator byte for byte as int16[N][6], oldest first. R
 Keep the RP boundary of assignment 2 (`pl/ip/README.md`), so both models fit the same partition and the PS needs no changes:
 
 ```cpp
-void imu_cnn(const ap_int<16> *input,      // int16[200][6], a_x a_y a_z g_x g_y g_z, oldest first
+void imu_cnn(const ap_int<16> *input,      // int16[250][6], a_x a_y a_z g_x g_y g_z, oldest first
              int *pred_out,                // class index
              data_t logits_out[N_CLASSES]) // one score per class
 {
-#pragma HLS INTERFACE m_axi     port=input offset=slave bundle=gmem depth=1248
+#pragma HLS INTERFACE m_axi     port=input offset=slave bundle=gmem depth=INPUT_DEPTH
 #pragma HLS INTERFACE s_axilite port=input      bundle=control
 #pragma HLS INTERFACE s_axilite port=pred_out   bundle=control
 #pragma HLS INTERFACE s_axilite port=logits_out bundle=control
@@ -184,7 +184,7 @@ void imu_cnn(const ap_int<16> *input,      // int16[200][6], a_x a_y a_z g_x g_y
 - The input is the filtered window in raw sensor units. Put the normalization (per-channel mean and scale from the training set) and, for the SNN, the spike encoding inside the IP. The live path then passes the BRAM window on unchanged, and the debug path tests exactly the same thing.
 - The PS reads the input, prediction and logits offsets and widths from the exported `x<top>_hw.h` files. The logits address can change with the number of classes, because HLS aligns arrays to their size.
 - Read-only `m_axi` (`const`) in both models, otherwise the partition boundaries differ.
-- Use `set modules {rm_snn imu_snn rm_cnn imu_cnn}` before sourcing `dfx_project.tcl` to fit the SNN control address width.
+- The default DFX order is `{rm_snn imu_snn rm_cnn imu_cnn}` for the wider SNN control interface. The top-level `imu_snn` on main is Event-SNN. Its five class scores count output spikes and its next four words count activity at the encoder and the three FC/LIF layers. [Build guide](../build_guide.md)
 
 ## Verification done without the board
 

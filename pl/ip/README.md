@@ -1,6 +1,6 @@
 # ip
 
-HLS IP for the reconfigurable partition, one folder per IP. `../vivado/dfx_project.tcl` uses this folder as its IP repository and finds the IPs by their top-level name.
+This directory contains historical HLS packages. The default CNN and Event-SNN build uses the fresh IP repositories in [build guide step 3](../../build_guide.md#3-build-and-verify-both-hls-ips). For custom modules, `../vivado/dfx_project.tcl` accepts `modules` and `dfx_ip_repos`.
 
 ## Temporary placeholders
 
@@ -13,11 +13,11 @@ These two IPs are temporary. They stay until the IMU models are exported, so tha
 
 ## IMU models
 
-The IMU CNN and SNN go into the same partition, with the same boundary. Their input is the filtered window from the static PL: int16[200][6], channels a_x a_y a_z g_x g_y g_z, oldest sample first. The suggested top-level function and the checks after the export are in `../../docs/imu_system.md`, section "Interface for the IMU models".
+The IMU CNN and Event-SNN share one partition with the same boundary. Their FIR250 input is an int16[250][6] window with channels a_x a_y a_z g_x g_y g_z, oldest sample first. CNN returns five scores, and Event-SNN returns five output spike counts plus four activity counters.
 
 ## Generate an IP
 
-Run from the folder of the HLS component, in a shell with the Vitis settings script (`settings64.bat` or `settings64.sh`):
+For the main model pair, use the commands and work directories in the build guide. For a custom component, run from its source directory in a shell with the Vitis settings script (`settings64.bat` or `settings64.sh`).
 
 ```
 vitis-run --mode hls --csim    --config hls_config.cfg --work_dir build
@@ -29,7 +29,7 @@ vitis-run --mode hls --package --config hls_config.cfg --work_dir build
 2. C synthesis. Check timing and utilization in `build/reports/`.
 3. Packaging as a Vivado IP. The result is in `build/hls/impl/ip/`.
 
-Copy the contents of `build/hls/impl/ip/` to `pl/ip/<top>/`, so that `pl/ip/<top>/component.xml` exists. In the Vitis GUI the same three steps are **C Simulation**, **C Synthesis** and **Package**.
+Point `dfx_ip_repos` at the package directories containing `component.xml` for a custom build. In the Vitis GUI the same three steps are **C Simulation**, **C Synthesis** and **Package**.
 
 ## What the IP must look like
 
@@ -40,6 +40,6 @@ Both modules share one partition, so they need the same ports:
 - no other ports
 - timing met at 10 ns. The static design clocks the partition at 100 MHz
 
-Then build the project with the new IPs: `set modules {rm_cnn <CNN top> rm_snn <SNN top>}` before you source `dfx_project.tcl`. The register offsets do not have to be the same in the two IPs, but the PS must know them: compare `drivers/<top>_v1_0/src/x<top>_hw.h` with `model_registers` in `ps/ps_accel.c` (see `ps/README.md`).
+Use the SNN first in `set modules {rm_snn <SNN top> rm_cnn <CNN top>}` for the wider control interface. The PS takes register addresses from the generated drivers in the exported Vitis platform (see `ps/README.md`).
 
 Next step: `pl/README.md`.

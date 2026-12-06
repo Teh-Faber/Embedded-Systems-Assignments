@@ -2,6 +2,7 @@
 """Comparison figures from results/*/summary.json (written by results/collect.py).
 
     python results/plot_results.py
+    python results/plot_results.py --config cnn_fir_s1_idle_v2_grouped --config snn_fir_s45_idle_event
 
 Writes PNGs to results/figures/:
     accuracy.png      test accuracy per model and filter: Python, HLS C-sim, board
@@ -14,6 +15,7 @@ Writes PNGs to results/figures/:
     confusion_<cfg>.png  board confusion matrix (Python's if no board run yet)
 Configurations with several seeds are averaged; the whisker spans min..max.
 """
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -45,6 +47,10 @@ def load_summaries():
     return [json.loads(p.read_text()) for p in sorted(RESULTS.glob("*/summary.json"))]
 
 
+def model_name(summary):
+    return "Event-SNN" if summary.get("architecture") == "event" else summary["model"]
+
+
 def class_names(r):
     """Class names of a configuration: test_results.json, else run_info.txt (older runs)."""
     tr = RESULTS / r["config"] / "train" / "reports" / "test_results.json"
@@ -65,7 +71,7 @@ def groups(rows):
     for r in rows:
         tags = r["config"].split("_")
         flt = r["filter"] + (" no aug" if "noaug" in tags else "") + (" + idle" if "idle" in tags else "")
-        out.setdefault((r["model"], flt), []).append(r)
+        out.setdefault((model_name(r), flt), []).append(r)
 
     def order(k):
         base = k[1].split()[0]
@@ -159,7 +165,7 @@ def fig_resources(rows):
     by_model = {}
     for r in rows:
         if r.get("impl_lut") is not None:
-            by_model[r["model"]] = r
+            by_model[model_name(r)] = r
     if not by_model:
         return
     res = [("LUT", "lut"), ("FF", "ff"), ("BRAM", "bram_tiles"), ("DSP", "dsp")]
@@ -266,9 +272,17 @@ def fig_confusion(r):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", action="append", help="limit plots to this result configuration (repeatable)")
+    args = parser.parse_args()
     rows = load_summaries()
     if not rows:
         raise SystemExit("No results/*/summary.json yet: run results/collect.py first")
+    if args.config:
+        missing = set(args.config) - {row["config"] for row in rows}
+        if missing:
+            parser.error("No collected summary for " + ", ".join(sorted(missing)))
+        rows = [row for row in rows if row["config"] in args.config]
     gs = groups(rows)
     print(f"{len(rows)} configurations")
     fig_accuracy(gs)
