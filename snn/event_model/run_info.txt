@@ -1,0 +1,10 @@
+config=snn_fir_s45_idle_event
+model=snn
+architecture=event
+filter=fir
+window=250 stride=10
+classes=['circle', 'square', 'stroke', 'triangle', 'idle']
+seed=45
+include_idle=True
+augment=False
+data_sha256=5442f43c69a2a312b1e402be0ff2569bf21a52f836c1a2f22ddaed603e4fa4e0

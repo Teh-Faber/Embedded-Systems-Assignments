@@ -4,10 +4,9 @@
     python replay_test.py --port /dev/ttyUSB1
     python replay_test.py --port /dev/ttyUSB1 --models cnn --repeat 5 --json replay.json
 
-Reads the test vectors written by the training scripts
+Reads the CNN training export and the Event-SNN fixed-point model package:
     cnn/trained_model/reports/test_vectors.txt
-    snn/snn_mlp_model/reports/test_vectors.txt
-Each line: label, Python prediction, Python logits, then window × 6 int16 samples.
+    snn/event_model/replay.npz
 Each window is sent with `infer` (SW1 low). All windows of one model run before
 the next model, so the partition is reconfigured only once per model.
 
@@ -15,6 +14,7 @@ Reports per model: agreement with Python (same window, same prediction),
 accuracy against the label, confusion matrix, and inference time over all runs.
 """
 import argparse
+from collections import Counter
 import json
 import statistics
 import sys
@@ -29,9 +29,12 @@ from imu_tool import Board, MODEL_MASKS, DEFAULT_BAUD  # noqa: E402
 REPO = Path(__file__).resolve().parents[1]
 RUN_DIRS = {
     "cnn": REPO / "cnn" / "trained_model",
-    "snn": REPO / "snn" / "snn_mlp_model",
+    "snn": REPO / "snn" / "event_model",
 }
-VECTORS = {m: d / "reports" / "test_vectors.txt" for m, d in RUN_DIRS.items()}
+VECTORS = {
+    "cnn": RUN_DIRS["cnn"] / "reports" / "test_vectors.txt",
+    "snn": RUN_DIRS["snn"] / "replay.npz",
+}
 N_CH = 6
 # The SNN IP returns its spike counts after the logits (imu_snn.cpp):
 # input, layer 1, layer 2, output layer
@@ -50,7 +53,9 @@ def results_file(model, default_filter):
         raise SystemExit(f"{model}: run_info.txt has no filter; give --filter fir for an older run")
     noaug = "_noaug" if info.get("augment", "True").startswith("False") else ""
     idle = "_idle" if info.get("include_idle") == "True" else ""
-    return REPO / "results" / f"{model}_{flt}_s{info['seed']}{noaug}{idle}" / "board" / "replay.json"
+    tag = f"_{info['tag']}" if info.get("tag") else ""
+    config = info.get("config", f"{model}_{flt}_s{info['seed']}{noaug}{idle}{tag}")
+    return REPO / "results" / config / "board" / "replay.json"
 
 
 def load_vectors(path, window_size, n_classes):
@@ -68,13 +73,33 @@ def load_vectors(path, window_size, n_classes):
     return rows
 
 
-def run_model(board, model, rows, n_classes, repeat, n_spikes=0):
+def load_event_vectors(path, window_size, n_classes):
+    """Load the selected Event-SNN's fixed-point test inputs and outputs."""
+    with np.load(path, allow_pickle=False) as vectors:
+        windows = vectors["windows"]
+        labels = vectors["labels"]
+        predictions = vectors["predictions"]
+        scores = vectors["scores"]
+    count = len(labels)
+    if (count == 0 or windows.shape != (count, window_size, N_CH) or windows.dtype != np.int16
+            or labels.shape != (count,) or predictions.shape != (count,)
+            or scores.shape != (count, n_classes + len(SNN_SPIKE_NAMES))
+            or np.any((labels < 0) | (labels >= n_classes))
+            or np.any((predictions < 0) | (predictions >= n_classes))):
+        raise SystemExit(f"{path}: Event-SNN vectors must match the board's "
+                         f"{window_size} samples and {n_classes} classes")
+    return [(int(label), int(prediction), window)
+            for label, prediction, window in zip(labels, predictions, windows)], scores
+
+
+def run_model(board, model, rows, n_classes, repeat, n_spikes=0, expected_scores=None):
     """Send every window `repeat` times; return a summary and one record per window.
     n_spikes: extra values after the logits (the SNN's spike counts), 0 for none."""
     cm = np.zeros((n_classes, n_classes), dtype=int)
     infer_us, per_window, dfx_us = [], [], None
     agree = correct = failed = 0
     spikes_all = []
+    score_mismatch_windows = set()
 
     for i, (label, py_pred, window) in enumerate(rows):
         preds, spikes = [], None
@@ -90,6 +115,8 @@ def run_model(board, model, rows, n_classes, repeat, n_spikes=0):
                 continue
             preds.append(r["class_id"])
             infer_us.append(r["infer_us"])
+            if expected_scores is not None and list(r["scores"]) != expected_scores[i, :n_classes + n_spikes].tolist():
+                score_mismatch_windows.add(i)
             if n_spikes and spikes is None:
                 spikes = r["scores"][n_classes:n_classes + n_spikes]
         if spikes is not None:
@@ -124,6 +151,8 @@ def run_model(board, model, rows, n_classes, repeat, n_spikes=0):
     if spikes_all:
         s = np.array(spikes_all, dtype=float)
         summary["spikes_mean"] = dict(zip(SNN_SPIKE_NAMES, s.mean(axis=0).tolist()))
+    if expected_scores is not None:
+        summary["score_mismatch_windows"] = sorted(score_mismatch_windows)
     return summary, per_window
 
 
@@ -140,6 +169,8 @@ def print_summary(model, s):
         print(f"Failed runs: {s['failed_runs']}")
     if s["disagreeing_windows"]:
         print(f"Windows where board != Python: {s['disagreeing_windows']}")
+    if "score_mismatch_windows" in s:
+        print(f"Event-SNN fixed-point output mismatches: {len(s['score_mismatch_windows'])}")
     if "spikes_mean" in s:
         print("Spikes per window (mean): " + ", ".join(f"{k} {v:.0f}" for k, v in s["spikes_mean"].items()))
     print("Confusion matrix (rows=label, cols=board):")
@@ -158,7 +189,11 @@ def main():
                    help="filter of runs made before the training scripts had --filter (they used fir)")
     p.add_argument("--no-snn-spikes", action="store_true",
                    help="SNN IP built before the spike counters: read the logits only")
+    p.add_argument("--paired", action="store_true",
+                   help="require the same labelled input windows for both models")
     args = p.parse_args()
+    if args.paired and args.models != "both":
+        p.error("--paired requires --models both")
 
     models = ["cnn", "snn"] if args.models == "both" else [args.models]
     out = {}
@@ -166,11 +201,24 @@ def main():
     try:
         info = board.info()
         n_classes = info["n_classes"]
+        window_size = info["n_samples"]
+        vectors = {}
+        if "cnn" in models:
+            vectors["cnn"] = (load_vectors(VECTORS["cnn"], window_size, n_classes), None)
+        if "snn" in models:
+            vectors["snn"] = load_event_vectors(VECTORS["snn"], window_size, n_classes)
+        if args.paired:
+            def window_counts(rows):
+                return Counter((label, window.tobytes()) for label, _, window in rows)
+
+            if window_counts(vectors["cnn"][0]) != window_counts(vectors["snn"][0]):
+                p.error("CNN and Event-SNN test windows differ. Train the CNN with snn/event_model/split.csv.")
         for model in models:
-            rows = load_vectors(VECTORS[model], info["n_samples"], n_classes)
-            print(f"{model.upper()}: {len(rows)} windows, {n_classes} classes from {VECTORS[model]}")
+            rows, expected = vectors[model]
+            name = "Event-SNN" if model == "snn" else "CNN"
+            print(f"{name}: {len(rows)} windows, {n_classes} classes from {VECTORS[model]}")
             n_spikes = len(SNN_SPIKE_NAMES) if model == "snn" and not args.no_snn_spikes else 0
-            summary, per_window = run_model(board, model, rows, n_classes, args.repeat, n_spikes)
+            summary, per_window = run_model(board, model, rows, n_classes, args.repeat, n_spikes, expected)
             print_summary(model, summary)
             out[model] = {"summary": summary, "windows": per_window}
             # One file per model in results/, next to the training and HLS numbers

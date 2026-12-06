@@ -6,10 +6,10 @@
 Run it after a full pass (training -> HLS -> Vivado + report_rp.tcl -> board
 replay). For each model it finds the configuration (filter, seed) of the model
 that is currently built, from the training run folder:
-    cnn/trained_model/run_info.txt, snn/snn_mlp_model/run_info.txt
+    cnn/trained_model/run_info.txt, snn/event_model/run_info.txt
 and fills results/<model>_<filter>_s<seed>/:
     train/      copy of the training run (written by the training script)
-    hls/        C-sim log and synthesis report (copied here from <model>/build)
+    hls/        C-sim log and synthesis report (copied from the selected HLS build)
     board/      replay.json (written by pc/replay_test.py)
     summary.json  all numbers below in one file
 Vivado numbers come from results/vivado_<filter>/ (written by report_rp.tcl).
@@ -26,8 +26,8 @@ REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "results"
 
 MODELS = {
-    "cnn": {"run_dir": REPO / "cnn" / "trained_model", "top": "imu_cnn", "hls": REPO / "cnn" / "build"},
-    "snn": {"run_dir": REPO / "snn" / "snn_mlp_model", "top": "imu_snn", "hls": REPO / "snn" / "build"},
+    "cnn": {"run_dir": REPO / "cnn" / "trained_model", "top": "imu_cnn", "hls": REPO / "cnn" / "build" / "fir250"},
+    "snn": {"run_dir": REPO / "snn" / "event_model", "top": "imu_snn", "hls": REPO / "snn" / "build" / "event_fir250"},
 }
 
 
@@ -160,8 +160,13 @@ def collect_model(model, cfg, default_filter):
     name = f"{model}_{flt}_s{seed}" + ("" if augment or "augment" not in info else "_noaug")
     if info.get("include_idle") == "True":
         name += "_idle"
+    if info.get("tag"):
+        name += f"_{info['tag']}"
+    name = info.get("config", name)
     out_dir = RESULTS / name
     summary = {"model": model, "filter": flt, "seed": int(seed), "config": name, "augment": augment}
+    if "architecture" in info:
+        summary["architecture"] = info["architecture"]
 
     # Training (test_results.json is written by both training scripts)
     tr = cfg["run_dir"] / "reports" / "test_results.json"
@@ -169,6 +174,8 @@ def collect_model(model, cfg, default_filter):
         r = json.loads(tr.read_text())
         summary["python_accuracy"] = r["test_accuracy"]
         summary["python_confusion"] = r["confusion"]
+        if "reference_precision" in r:
+            summary["reference_precision"] = r["reference_precision"]
     else:
         # Older runs: exact accuracy and confusion from the test vectors (label, Python prediction).
         # The Keras text report rounds to 2 decimals, so it is not used.

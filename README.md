@@ -10,7 +10,7 @@ The design uses the work of assignment 1 (BRAM sequence lock), lab 6 (IMU, FIR C
 |---|---|
 | `filters/` | Filter design (`design_filters.py`), the bit-exact fixed-point model (`filter_model.py`) and `take_loader.py` (loads the takes as raw, FIR or IIR for training) |
 | `cnn/` | CNN training (`train_cnn.py`) and HLS IP (`imu_cnn.cpp`, testbench, `hls_config.cfg`) |
-| `snn/` | SNN training (`snn_mlp.py`) and HLS IP (`imu_snn.cpp`, testbench, `hls_config.cfg`) |
+| `snn/` | Event-SNN HLS IP (`imu_snn.cpp`, testbench, `hls_config.cfg`), tuned FIR250 model and checkpoint exporter |
 | `results/` | Numbers and figures per configuration: `collect.py` gathers them, `plot_results.py` draws them |
 | `pl/` | RTL, Vivado scripts, constraints, HLS IP for the partition, GHDL testbench (see `pl/README.md`) |
 | `ps/` | Bare-metal C for the PS and a host test (see `ps/README.md`) |
@@ -21,13 +21,14 @@ The design uses the work of assignment 1 (BRAM sequence lock), lab 6 (IMU, FIR C
 
 ## Where to start
 
-- From clone to recordings: `build_guide.md`
-- [Browser demo and five-class build on Windows](docs/imu_live.md)
-- Five-class SNN training, tuning and test: [`snn/README.md`](snn/README.md)
+- [Build and compare CNN + Event-SNN on PYNQ-Z2](build_guide.md)
+- [Browser demo and recording on Windows](docs/imu_live.md)
+- [Event-SNN weights, fixed-point reference and regeneration](snn/README.md)
+- [Archived FIR250 baseline-SNN branch](https://github.com/Teh-Faber/Embedded-Systems-Assignments/tree/experiment/snn-baseline-fir250)
 - System, protocol and test results: `docs/imu_system.md`
 - PL and DFX: `pl/README.md`. PS: `ps/README.md`. HLS models: `pl/ip/README.md`
 
-## Status (29 Nov 2026)
+## Archived 200-sample benchmark (29 Nov 2026)
 
 - Both static designs (FIR and IIR) are built and tested on the board. The hardware filters are bit-exact with `filters/filter_model.py`. Streams of 60 s have no lost samples.
 - The sensor gives 97.6 Hz (nominal 104 Hz). The window has 200 samples (about 2 s).
@@ -48,15 +49,9 @@ The design uses the work of assignment 1 (BRAM sequence lock), lab 6 (IMU, FIR C
 
 ## How to rebuild
 
-Run from the repo root, with the Python environment active and `source /tools/2026.1/Vitis/settings64.sh`.
+Follow the [build guide](build_guide.md) for the five-class FIR250 build. The shipped Event-SNN is already exported from the selected checkpoint. The HLS packages built in `cnn/build/fir250` and `snn/build/event_fir250` feed the default Vivado project. For a paired evaluation, train the CNN using `snn/event_model/split.csv` and use `pc/replay_test.py --models both --paired`.
 
-1. Train: `cd cnn && python train_cnn.py --filter fir --seed 42` and `cd snn && python snn_mlp.py --filter fir --seed 42 --no-augment`. Options: `--filter raw|fir|iir`, `--seed N`, `--no-augment`.
-2. HLS, in `cnn/` and in `snn/`: `vitis-run --mode hls --csim`, `v++ -c --mode hls`, `vitis-run --mode hls --package` (all with `--config hls_config.cfg --work_dir build`), then copy `build/hls/impl/ip/*` to `pl/ip/imu_cnn/` or `pl/ip/imu_snn/`.
-3. Vivado Tcl console: `set dfx_filter fir`, `set modules {rm_snn imu_snn rm_cnn imu_cnn}`, then `dfx_project.tcl`, `launch_runs impl_1 child_0_impl_1 -to_step write_bitstream`, `export_dfx.tcl`, `close_project`, then `pl/vivado/report_rp.tcl` (with `set dfx_filter fir`).
-4. Vitis: Update XSA from `pl/vivado/dfx_static_fir.xsa`, build the platform, Clean + Build `app_component`, Run.
-5. Board and figures: `cd pc && python replay_test.py --port /dev/ttyUSB1 --repeat 5`, then `python results/collect.py` and `python results/plot_results.py`.
-
-**Watch out:**
+**DFX notes**
 - The SNN must be the **first** module in `set modules`. The partition's control address width comes from the first module. The SNN needs 7 address bits (its outputs are at 0x40-0x5F), the CNN only 6. With the CNN first, SNN reads above 0x3F wrap to 0x00. A proper fix in `dfx_project.tcl` is still open.
 - The PS reads the register offsets from the packaged HLS headers, including shifts in the score array when Idle is included.
 - In Vitis, click **Run** after every build, or the board keeps the old bitstreams.

@@ -1,0 +1,120 @@
+{
+  "model": "snn",
+  "architecture": "event",
+  "config": "snn_fir_s45_idle_event",
+  "filter": "fir",
+  "window": 250,
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "eval_stride": 10,
+  "seed": 45,
+  "best_epoch": 84,
+  "settings": {
+    "stride": 2,
+    "delta_threshold": 0.35,
+    "beta": 0.9,
+    "lr": 0.001,
+    "augmentation": "off"
+  },
+  "encoder_thresholds": [
+    213,
+    183,
+    1357,
+    101,
+    137,
+    241
+  ],
+  "data_sha256": "5442f43c69a2a312b1e402be0ff2569bf21a52f836c1a2f22ddaed603e4fa4e0",
+  "checkpoint": "event_01_s45.pt",
+  "checkpoint_sha256": "4fef88580c540e5e145fa375bb1ec2f762f44314747083e30513dc7f9e2ec938",
+  "validation": {
+    "accuracy": 0.762962962962963,
+    "balanced_accuracy": 0.744,
+    "gesture_accuracy": 0.68,
+    "idle_recall": 1.0,
+    "gesture_to_idle": 0,
+    "idle_to_gesture": 0,
+    "confusion": [
+      [
+        20,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        25,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        18,
+        1,
+        0
+      ],
+      [
+        5,
+        15,
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        35
+      ]
+    ]
+  },
+  "n_test_windows": 290,
+  "reference_precision": "fixed_point",
+  "test_accuracy": 0.7724137931034483,
+  "confusion": [
+    [
+      60,
+      1,
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      39,
+      0,
+      26,
+      0
+    ],
+    [
+      17,
+      1,
+      38,
+      9,
+      0
+    ],
+    [
+      0,
+      8,
+      0,
+      57,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      30
+    ]
+  ]
+}
