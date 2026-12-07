@@ -1,0 +1,52 @@
+{
+  "model": "cnn",
+  "filter": "fir",
+  "seed": 3,
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "test_accuracy": 0.856,
+  "confusion": [
+    [
+      34,
+      0,
+      1,
+      15,
+      0
+    ],
+    [
+      0,
+      40,
+      2,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      45,
+      5,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      45,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      50
+    ]
+  ],
+  "n_test_windows": 250,
+  "tensorflow": "2.21.0"
+}

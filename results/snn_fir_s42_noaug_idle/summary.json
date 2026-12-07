@@ -1,0 +1,74 @@
+{
+  "model": "snn",
+  "filter": "fir",
+  "seed": 42,
+  "config": "snn_fir_s42_noaug_idle",
+  "augment": false,
+  "python_accuracy": 0.6933333333333334,
+  "python_confusion": [
+    [
+      5,
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      4,
+      11,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      15,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      0,
+      6,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      15
+    ]
+  ],
+  "spikes_input_mean": 121.85333333333334,
+  "spikes_layer1_mean": 1746.6,
+  "spikes_layer2_mean": 2289.92,
+  "spikes_layer3_mean": 274.58666666666664,
+  "csim_accuracy": 0.683333,
+  "csim_agreement": 116,
+  "csim_windows": 120,
+  "clock_target_ns": 10.0,
+  "clock_estimated_ns": 7.3,
+  "latency_cycles": 534891,
+  "latency_us": 5349.0,
+  "est_bram_18k": 12,
+  "est_dsp": 0,
+  "est_ff": 6149,
+  "est_lut": 15927,
+  "csim_spikes_input_mean": 125.09166666666667,
+  "csim_spikes_layer1_mean": 1089.15,
+  "csim_spikes_layer2_mean": 2076.2916666666665,
+  "csim_spikes_layer3_mean": 96.24166666666666,
+  "impl_lut": 6527.0,
+  "rp_available_lut": 36400.0,
+  "impl_ff": 5825.0,
+  "rp_available_ff": 72800.0,
+  "impl_bram_tiles": 5.5,
+  "rp_available_bram_tiles": 100.0,
+  "impl_dsp": 8.0,
+  "rp_available_dsp": 160.0,
+  "wns_ns": 0.524,
+  "whs_ns": 0.018
+}

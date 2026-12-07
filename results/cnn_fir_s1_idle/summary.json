@@ -1,0 +1,68 @@
+{
+  "model": "cnn",
+  "filter": "fir",
+  "seed": 1,
+  "config": "cnn_fir_s1_idle",
+  "augment": true,
+  "python_accuracy": 0.9333333333333333,
+  "python_confusion": [
+    [
+      30,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      25,
+      0,
+      5,
+      0
+    ],
+    [
+      5,
+      0,
+      25,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      30
+    ]
+  ],
+  "csim_accuracy": 0.675,
+  "csim_agreement": 118,
+  "csim_windows": 120,
+  "csim_logit_err_mean": 0.0172,
+  "csim_logit_err_max": 0.0706,
+  "clock_target_ns": 10.0,
+  "clock_estimated_ns": 7.3,
+  "latency_cycles": 9185,
+  "latency_us": 91.85,
+  "est_bram_18k": 39,
+  "est_dsp": 82,
+  "est_ff": 7630,
+  "est_lut": 8432,
+  "impl_lut": 2710.0,
+  "rp_available_lut": 36400.0,
+  "impl_ff": 3220.0,
+  "rp_available_ff": 72800.0,
+  "impl_bram_tiles": 19.0,
+  "rp_available_bram_tiles": 100.0,
+  "impl_dsp": 81.0,
+  "rp_available_dsp": 160.0,
+  "wns_ns": 0.616,
+  "whs_ns": 0.042
+}

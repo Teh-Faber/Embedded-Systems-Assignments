@@ -1,0 +1,11 @@
+              precision    recall  f1-score   support
+
+      circle       1.00      0.92      0.96        25
+      square       0.76      1.00      0.86        25
+      stroke       0.93      1.00      0.96        25
+    triangle       1.00      0.68      0.81        25
+        idle       1.00      1.00      1.00        35
+
+    accuracy                           0.93       135
+   macro avg       0.94      0.92      0.92       135
+weighted avg       0.94      0.93      0.92       135

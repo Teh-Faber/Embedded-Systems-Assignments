@@ -75,6 +75,16 @@ _ap.add_argument("--lr-patience", type=int, default=2, help="epochs without impr
 # Regularisation (training only; the exported weights and the HLS IP are unchanged)
 _ap.add_argument("--dropout", type=float, default=0.0, help="dropout before the classifier, 0 = off (default)")
 _ap.add_argument("--l2", type=float, default=0.0, help="L2 weight decay on all conv weights, 0 = off (default)")
+_ap.add_argument("--time-stretch", type=float, default=0.0,
+                 help="training only: add stretched copies of each take, speed 1 +- this (e.g. 0.2); 0 = off (default)")
+_ap.add_argument("--rotate", type=float, default=0.0,
+                 help="training only: add copies of each take turned about z by +- this many degrees; 0 = off (default)")
+_ap.add_argument("--flatten", action="store_true",
+                 help="ALL splits: remove the gravity that tilting moves into a_x/a_y (the HLS IP does not do this)")
+_ap.add_argument("--derotate", action="store_true",
+                 help="ALL splits: undo the sensor's turning about z (integrated gyro z) in a_x/a_y and g_x/g_y (the HLS IP does not do this)")
+_ap.add_argument("--no-gyro", action="store_true",
+                 help="zero the three gyro channels after normalisation; exported INVSTD = 0 does the same in the HLS IP")
 _ap.add_argument("--tag", default="", help="suffix for the results folder, to keep experiments apart")
 _split = _ap.add_mutually_exclusive_group()
 _split.add_argument("--split-by-run", action="store_true", help="keep every recording run in one split")
@@ -170,14 +180,103 @@ def load_and_split_takes():
     else:
         splits = split_takes(ROOT, CLASS_FOLDERS, FILTER, WINDOW, VAL_FRAC, TEST_FRAC,
                              SPLIT_SEED, ARGS.split_by_run)
-    return {key: [(x.astype(np.float32), label, name) for x, label, name in rows]
+    # --flatten: every split, before windowing and before any augmentation
+    def prep(x):
+        x = flatten_take(x) if ARGS.flatten else x
+        return derotate_take(x) if ARGS.derotate else x
+    return {key: [(prep(x.astype(np.float32)), label, name) for x, label, name in rows]
             for key, rows in splits.items()}
+
+
+# Sensor constants for --flatten and --rotate (LSM6DSO32, values checked on data/imu_v2 on 6 Dec)
+GYRO_BIAS = np.array([69.0, 19.0], dtype=np.float32)   # g_x, g_y zero-rate offset in LSB (median of all idle takes)
+G_LSB = 1 / 0.000122                                   # 1 g in accel LSB (0.122 mg/LSB)
+GYRO_RAD = 0.0175 * np.pi / 180 / 98.94                # gyro LSB -> rad per sample (17.5 mdps/LSB, measured 98.94 Hz)
+
+
+def flatten_take(x):
+    """Remove the gravity that tilting moves into a_x/a_y during the take.
+    Tilt = gyro x/y minus bias, integrated from the take's first sample (small angles).
+    Tilting by phi_x adds +g*phi_x to a_y, tilting by phi_y adds -g*phi_y to a_x
+    (signs and scale checked: slope about +1 / -1 on data/imu_v2). The tilt at
+    the first sample stays, and g_x/g_y are left unchanged."""
+    phi = np.cumsum((x[:, 3:5] - GYRO_BIAS) * GYRO_RAD, axis=0)   # [phi_x, phi_y] in rad
+    y = x.copy()
+    y[:, 1] -= G_LSB * phi[:, 0]
+    y[:, 0] += G_LSB * phi[:, 1]
+    return np.round(y).astype(x.dtype)
+
+
+GYRO_BIAS_Z = -55.0     # g_z zero-rate offset in LSB (median of all idle takes)
+
+
+def derotate_take(x):
+    """Undo the sensor's turning about z during the take, so a_x/a_y and g_x/g_y are
+    expressed in the heading the sensor had at the first sample.
+    Yaw = gyro z minus bias, integrated. The static tilt (take median of a_x/a_y)
+    and the gyro bias belong to the sensor, so they are not rotated. g_z is unchanged."""
+    psi = np.cumsum((x[:, 5] - GYRO_BIAS_Z) * GYRO_RAD)      # yaw in rad per sample
+    c, s = np.cos(psi), np.sin(psi)
+    y = x.copy()
+    a0 = np.median(x[:, 0:2], axis=0)
+    ax, ay = x[:, 0] - a0[0], x[:, 1] - a0[1]
+    y[:, 0] = c * ax - s * ay + a0[0]
+    y[:, 1] = s * ax + c * ay + a0[1]
+    gx, gy = x[:, 3] - GYRO_BIAS[0], x[:, 4] - GYRO_BIAS[1]
+    y[:, 3] = c * gx - s * gy + GYRO_BIAS[0]
+    y[:, 4] = s * gx + c * gy + GYRO_BIAS[1]
+    return np.round(y).astype(x.dtype)
+
+
+ROTATE_COPIES = 2       # rotated copies per training take with --rotate
+
+
+def rotate_take(x, deg):
+    """Turn a take about the sensor's z axis by deg (exact for a flat sensor).
+    Rotates the movement in a_x/a_y and g_x/g_y. The static tilt (take mean of
+    a_x/a_y) and the gyro bias belong to the sensor, so they are not rotated."""
+    c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+    R = np.array([[c, -s], [s, c]], dtype=np.float32)
+    y = x.copy()
+    a0 = x[:, 0:2].mean(axis=0)
+    y[:, 0:2] = (x[:, 0:2] - a0) @ R.T + a0
+    y[:, 3:5] = (x[:, 3:5] - GYRO_BIAS) @ R.T + GYRO_BIAS
+    return np.round(y).astype(x.dtype)
+
+
+STRETCH_COPIES = 2      # stretched copies per training take with --time-stretch
+
+
+def stretch_take(x, factor):
+    """Resample a take in time: factor > 1 = drawn slower (longer), < 1 = faster.
+    Linear interpolation per channel, rounded to integers like the sensor data.
+    A take that gets shorter than WINDOW is padded with its last (resting) sample."""
+    n = int(round(len(x) * factor))
+    t_new = np.linspace(0, len(x) - 1, n)
+    y = np.stack([np.interp(t_new, np.arange(len(x)), x[:, c]) for c in range(x.shape[1])], axis=1)
+    if n < WINDOW:
+        y = np.vstack([y, np.repeat(y[-1:], WINDOW - n, axis=0)])
+    return np.round(y).astype(x.dtype)
 
 
 def make_windows(takes, stride=STRIDE, augment=False):
     """Cut WINDOW-sample windows every `stride` samples inside each take.
-    augment=True (training split only): scale + noise each window."""
+    augment=True (training split only): scale + noise each window, and with
+    --time-stretch also STRETCH_COPIES time-stretched copies of every take."""
     xs, ys = [], []
+    orig = list(takes)      # --rotate copies are made from the real takes only (not from stretched ones)
+    if augment and ARGS.time_stretch > 0:
+        # Random speed per copy, so the duration of a movement stops being a cue for the class
+        rng = np.random.RandomState(seed + 1)
+        s = ARGS.time_stretch
+        takes = list(takes) + [(stretch_take(x, rng.uniform(1 - s, 1 + s)), label, name)
+                               for _ in range(STRETCH_COPIES) for x, label, name in takes]
+    if augment and ARGS.rotate > 0:
+        # Random angle per copy, so the drawing direction on the paper stops being a cue
+        rng_r = np.random.RandomState(seed + 2)
+        r = ARGS.rotate
+        takes = list(takes) + [(rotate_take(x, rng_r.uniform(-r, r)), label, name)
+                               for _ in range(ROTATE_COPIES) for x, label, name in orig]
     for x, label, _ in takes:
         for start in range(0, x.shape[0] - WINDOW + 1, stride):
             xs.append(x[start:start + WINDOW])
@@ -482,6 +581,9 @@ def main():
         f.write(f"lr={LR}\n")
         f.write(f"monitor={ARGS.monitor} patience={ARGS.patience} lr_patience={ARGS.lr_patience}\n")
         f.write(f"dropout={ARGS.dropout} l2={ARGS.l2} tag={ARGS.tag}\n")
+        f.write(f"time_stretch={ARGS.time_stretch} stretch_copies={STRETCH_COPIES if ARGS.time_stretch > 0 else 0}\n")
+        f.write(f"rotate={ARGS.rotate} rotate_copies={ROTATE_COPIES if ARGS.rotate > 0 else 0} flatten={ARGS.flatten}\n")
+        f.write(f"derotate={ARGS.derotate} no_gyro={ARGS.no_gyro}\n")
         f.write(f"bottleneck_ch={BOTTLENECK_CH}\n")
         f.write(f"bins_pool_size={BINS_POOL_SIZE}\n")
         f.write(f"n_bins={n_bins}\n")
@@ -512,13 +614,19 @@ def main():
     with open(cstyle_dir / "layer_0_norm_MEAN.txt", "w") as f:
         f.write("{" + ", ".join(str(int(round(m))) for m in ch_mean) + "}")
     with open(cstyle_dir / "layer_0_norm_INVSTD.txt", "w") as f:
-        f.write("{" + ", ".join(repr(round(2**24 / s) / 2**24) for s in ch_std) + "}")
+        # --no-gyro: INVSTD 0 for g_x, g_y, g_z, so the IP zeroes them like the training does
+        inv_std = [0.0 if (ARGS.no_gyro and i >= 3) else round(2**24 / s) / 2**24 for i, s in enumerate(ch_std)]
+        f.write("{" + ", ".join(repr(v) for v in inv_std) + "}")
 
     x_test_raw = x_test.copy()   # raw sensor units, for the HLS test vectors
 
     x_train = (x_train - ch_mean) / ch_std
     x_val = (x_val - ch_mean) / ch_std
     x_test = (x_test - ch_mean) / ch_std
+    if ARGS.no_gyro:
+        # Gyro channels carry no information; same as INVSTD = 0 in the HLS IP
+        for x in (x_train, x_val, x_test):
+            x[..., 3:6] = 0.0
 
     print("[SPLIT] Train:", x_train.shape[0], "Val:", x_val.shape[0], "Test:", x_test.shape[0])
 

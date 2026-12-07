@@ -1,0 +1,20 @@
+seed=2
+filter=fir
+split_seed=42
+root=../data/imu_v2
+classes=['circle', 'square', 'stroke', 'triangle', 'idle']
+include_idle=True
+channels=['fir_a_x', 'fir_a_y', 'fir_a_z', 'fir_g_x', 'fir_g_y', 'fir_g_z']
+window=250 stride=10
+augment=True aug_stride=2 aug_scale=0.1 aug_noise=0.02
+splits=grouped takes, see reports/split_manifest.csv
+batch=16
+epochs=200
+lr=0.0003
+monitor=val_loss patience=5 lr_patience=2
+dropout=0.3 l2=0.0 tag=base_A_rot45
+time_stretch=0.3 stretch_copies=2
+rotate=45.0 rotate_copies=2 flatten=False
+bottleneck_ch=8
+bins_pool_size=25
+n_bins=5
