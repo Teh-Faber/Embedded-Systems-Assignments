@@ -465,7 +465,7 @@ def countdown(stream):
     print(f"  {YELLOW}hold still{RESET}  3", end="", flush=True)
     for c in (2, 1, "GO"):
         t0 = time.monotonic()
-        while time.monotonic() - t0 < 1.0:
+        while time.monotonic() - t0 < 0.25:
             stream.pump(0.02)
         print(f" {GREEN}{c}{RESET}" if c == "GO" else f" {c}", end="", flush=True)
     print()

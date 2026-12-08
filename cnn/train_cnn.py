@@ -85,6 +85,9 @@ _ap.add_argument("--derotate", action="store_true",
                  help="ALL splits: undo the sensor's turning about z (integrated gyro z) in a_x/a_y and g_x/g_y (the HLS IP does not do this)")
 _ap.add_argument("--no-gyro", action="store_true",
                  help="zero the three gyro channels after normalisation; exported INVSTD = 0 does the same in the HLS IP")
+_ap.add_argument("--head", choices=["gap", "dense"], default="gap",
+                 help="classifier: gap = cls 1x1 + average over bins (default, current HLS IP); "
+                      "dense = flatten the bins + one dense layer, keeps their order (needs an HLS change)")
 _ap.add_argument("--tag", default="", help="suffix for the results folder, to keep experiments apart")
 _split = _ap.add_mutually_exclusive_group()
 _split.add_argument("--split-by-run", action="store_true", help="keep every recording run in one split")
@@ -101,7 +104,7 @@ print("GPUs:", tf.config.list_physical_devices("GPU"))
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import (
     Conv1D, DepthwiseConv1D, BatchNormalization, Activation,
-    MaxPooling1D, AveragePooling1D, GlobalAveragePooling1D, Dropout
+    MaxPooling1D, AveragePooling1D, GlobalAveragePooling1D, Dropout, Flatten, Dense
 )
 from tensorflow.keras import regularizers
 from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
@@ -329,6 +332,15 @@ def build_model(num_classes: int):
     # --dropout: active only during training, so inference and the HLS IP are unchanged
     if ARGS.dropout > 0:
         layers.append(Dropout(ARGS.dropout, name="drop_bins"))
+    if ARGS.head == "dense":
+        # --head dense: each class gets its own weight per bin, so the ORDER of the bins counts
+        # (5,CH) -> (5*CH,) -> (num_classes,); NO BN, logits stay linear
+        layers += [
+            Flatten(name="flatten_bins"),
+            Dense(num_classes, use_bias=True, kernel_regularizer=reg, name="dense_logits"),
+            Activation("softmax", name="softmax"),
+        ]
+        return Sequential(layers)
     layers += [
         # cls logits per bin: (5,CH) -> (5,num_classes)
         # NO BN here; keep logits linear
@@ -515,17 +527,28 @@ def save_weights_c_style_bn_folded(model, out_dir: Path):
     write_c_array_2d(out_dir / "layer_3_pw1x1_WEIGHTS.txt", Wp_out)
     write_c_array_1d(out_dir / "layer_3_pw1x1_BIAS.txt", bpf)
 
-    # cls_1x1 (NO BN; has bias)
-    Wc, bc = model.get_layer("cls_1x1").get_weights()
-    Wc_out = Wc.reshape(BOTTLENECK_CH, len(CLASS_FOLDERS))
-    write_c_array_2d(out_dir / "layer_4_cls_1x1_WEIGHTS.txt", Wc_out)
-    write_c_array_1d(out_dir / "layer_4_cls_1x1_BIAS.txt", bc)
+    # Remove the other head's files left by an earlier run, so the HLS build cannot pick up stale weights
+    other = "cls_1x1" if ARGS.head == "dense" else "dense"
+    for suffix in ("WEIGHTS", "BIAS"):
+        (out_dir / f"layer_4_{other}_{suffix}.txt").unlink(missing_ok=True)
+    if ARGS.head == "dense":
+        # dense_logits (NO BN; has bias): (n_bins*CH, C), row = bin*BOTTLENECK_CH + channel (Keras flatten order)
+        Wc, bc = model.get_layer("dense_logits").get_weights()
+        Wc_out = Wc
+        write_c_array_2d(out_dir / "layer_4_dense_WEIGHTS.txt", Wc_out)
+        write_c_array_1d(out_dir / "layer_4_dense_BIAS.txt", bc)
+    else:
+        # cls_1x1 (NO BN; has bias)
+        Wc, bc = model.get_layer("cls_1x1").get_weights()
+        Wc_out = Wc.reshape(BOTTLENECK_CH, len(CLASS_FOLDERS))
+        write_c_array_2d(out_dir / "layer_4_cls_1x1_WEIGHTS.txt", Wc_out)
+        write_c_array_1d(out_dir / "layer_4_cls_1x1_BIAS.txt", bc)
 
     print(f"[EXPORT OK] Saved to: {out_dir}")
     print(f"  conv1:  W {W1_out.shape}, b {b1f.shape}")
     print(f"  dw3x3:  W {Wd_out.shape}, b {bdf.shape}   (Cin,3)")
     print(f"  pw1x1:  W {Wp_out.shape}, b {bpf.shape}")
-    print(f"  cls1x1: W {Wc_out.shape}, b {bc.shape}   (NO BN)")
+    print(f"  {'dense' if ARGS.head == 'dense' else 'cls1x1'}: W {Wc_out.shape}, b {bc.shape}   (NO BN)")
 
 
 # ---------------------- Main ----------------------
@@ -585,6 +608,7 @@ def main():
         f.write(f"rotate={ARGS.rotate} rotate_copies={ROTATE_COPIES if ARGS.rotate > 0 else 0} flatten={ARGS.flatten}\n")
         f.write(f"derotate={ARGS.derotate} no_gyro={ARGS.no_gyro}\n")
         f.write(f"bottleneck_ch={BOTTLENECK_CH}\n")
+        f.write(f"head={ARGS.head}\n")
         f.write(f"bins_pool_size={BINS_POOL_SIZE}\n")
         f.write(f"n_bins={n_bins}\n")
 
@@ -710,7 +734,8 @@ def main():
 
     # Test vectors for the HLS testbench: one line per test window
     # label keras_pred logit0..logitC-1 then WINDOW*N_CH raw int16 samples (time-major, a_x..g_z)
-    logit_model = tf.keras.Model(model.inputs, model.get_layer("gap_logits").output)
+    logit_model = tf.keras.Model(model.inputs,
+                                 model.get_layer("dense_logits" if ARGS.head == "dense" else "gap_logits").output)
     test_logits = logit_model.predict(x_test, verbose=0)
     with open(reports_dir / "test_vectors.txt", "w") as f:
         for i in range(x_test_raw.shape[0]):
@@ -731,7 +756,8 @@ def main():
     save_weights_c_style_bn_folded(model, out_dir=cstyle_dir)
     (cstyle_dir / "model_config.h").write_text(
         f"#define CNN_WINDOW {WINDOW}\n#define CNN_CLASSES {len(CLASS_FOLDERS)}\n"
-        f"#define CNN_BIN {BINS_POOL_SIZE}\n",
+        f"#define CNN_BIN {BINS_POOL_SIZE}\n"
+        f"#define CNN_HEAD_DENSE {1 if ARGS.head == 'dense' else 0}\n",
         encoding="ascii",
     )
     print("\n✅ Saved BN-folded C-style weights into:", cstyle_dir)
