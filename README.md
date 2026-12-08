@@ -22,6 +22,7 @@ The design uses the work of assignment 1 (BRAM sequence lock), lab 6 (IMU, FIR C
 ## Where to start
 
 - [Build and compare CNN + Event-SNN on PYNQ-Z2](build_guide.md)
+- [Final dataset: wire-pull, two people, split and what not to mix](docs/dataset_final.md)
 - [Browser demo and recording on Windows](docs/imu_live.md)
 - [Event-SNN weights, fixed-point reference and regeneration](snn/README.md)
 - [Archived FIR250 baseline-SNN branch](https://github.com/Teh-Faber/Embedded-Systems-Assignments/tree/experiment/snn-baseline-fir250)
