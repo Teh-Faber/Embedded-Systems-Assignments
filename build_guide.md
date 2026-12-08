@@ -2,7 +2,9 @@
 
 Use Vivado and Vitis 2026.1, a PYNQ-Z2, and an LSM6DSO32 on PMOD JB. Run terminal commands from the repository root unless a step gives another folder.
 
-Steps 0–6 build and run the FIR demo from the packaged CNN and SNN IPs in Git. The standard demo uses a 200-sample window. Step 3 tells you whether your checkout includes Idle. Follow step 7 when you want to change a model or the filter design.
+The main build pairs the CNN with the tuned Event-SNN for FIR, 250 samples and five classes including Idle. The Event-SNN's quantised weights and reference vectors are in [snn/event_model](snn/event_model). Generate both HLS IPs from the current sources before creating the Vivado project. The tracked packages in `pl/ip/` are older build artifacts.
+
+The [FIR250 baseline branch](https://github.com/Teh-Faber/Embedded-Systems-Assignments/tree/experiment/snn-baseline-fir250) preserves the baseline SNN and its benchmark.
 
 ## 0. One-time setup
 
@@ -20,7 +22,7 @@ git clone --branch main https://github.com/Teh-Faber/Embedded-Systems-Assignment
 cd Embedded-Systems-Assignments
 ```
 
-For an existing clone, run `git switch main` and `git pull --ff-only`. Expect `pc/imu_live.py` and both IP definitions, `pl/ip/imu_cnn/component.xml` and `pl/ip/imu_snn/component.xml`. If the team has shared the update on a feature branch, check out that branch instead.
+For an existing clone, run `git switch main` and `git pull --ff-only`. Expect `pc/imu_live.py` and `snn/event_model/event_weights.h`. If the team has shared the update on a feature branch, check out that branch instead.
 
 ## 2. Set up Python and find the serial port
 
@@ -46,28 +48,55 @@ imu_port=/dev/ttyUSB1 # Replace with the board's USB serial port
 
 If the venv already exists, reuse it. The list should include a USB serial port when the board is plugged in. Use the same terminal for the tests in step 6.
 
-## 3. Check which models the build will use
+## 3. Build and verify both HLS IPs
 
-The drivers in the packaged IPs specify the model output sizes. To check them in PowerShell, run:
+The checked-in CNN weights build a five-class FIR250 CNN. The checked-in Event-SNN header is the fixed-point export of the selected checkpoint. The Event-SNN testbench checks the predicted class and all nine output words against the reference vectors. For a paired accuracy comparison on the new grouped split, train the CNN as described in step 7 before packaging.
 
-```powershell
-Select-String -Path .\pl\ip\imu_cnn\drivers\imu_cnn_v1_0\src\ximu_cnn_hw.h, .\pl\ip\imu_snn\drivers\imu_snn_v1_0\src\ximu_snn_hw.h -Pattern 'DEPTH_LOGITS_OUT'
+In **Windows Command Prompt**, load the Vitis 2026.1 settings and use your own clone path. Run each HLS command after the previous one succeeds.
+
+```bat
+call "C:\AMDDesignTools\2026.1\Vitis\settings64.bat"
+cd /d "C:\es_projects\mini_project\Embedded-Systems-Assignments\cnn"
+vitis-run --mode hls --csim --config hls_config.cfg --work_dir build/fir250
+v++ -c --mode hls --config hls_config.cfg --work_dir build/fir250
+vitis-run --mode hls --package --config hls_config.cfg --work_dir build/fir250
+
+cd ..\snn
+vitis-run --mode hls --csim --config hls_config.cfg --work_dir build/event_fir250
+v++ -c --mode hls --config hls_config.cfg --work_dir build/event_fir250
+vitis-run --mode hls --package --config hls_config.cfg --work_dir build/event_fir250
 ```
 
-On Ubuntu, run:
+On Ubuntu, adjust the settings script path for your Vitis installation and run from the repo root.
 
 ```bash
-grep -H DEPTH_LOGITS_OUT \
-  pl/ip/imu_cnn/drivers/imu_cnn_v1_0/src/ximu_cnn_hw.h \
-  pl/ip/imu_snn/drivers/imu_snn_v1_0/src/ximu_snn_hw.h
+source /tools/2026.1/Vitis/settings64.sh
+(cd cnn &&
+  vitis-run --mode hls --csim --config hls_config.cfg --work_dir build/fir250 &&
+  v++ -c --mode hls --config hls_config.cfg --work_dir build/fir250 &&
+  vitis-run --mode hls --package --config hls_config.cfg --work_dir build/fir250)
+(cd snn &&
+  vitis-run --mode hls --csim --config hls_config.cfg --work_dir build/event_fir250 &&
+  v++ -c --mode hls --config hls_config.cfg --work_dir build/event_fir250 &&
+  vitis-run --mode hls --package --config hls_config.cfg --work_dir build/event_fir250)
 ```
 
-| Models in the build | CNN output depth | SNN output depth | `imu_tool.py info` after programming |
-| --- | ---: | ---: | --- |
-| Four gestures | 4 | 8 | `app_version 2`, `n_classes 4` |
-| Four gestures and Idle | 5 | 9 | `app_version 3`, `n_classes 5` |
+The Event-SNN C-simulation prints `Agreement with Python: N/N (fixed-point class and all nine output words)`. Vivado's default model pair reads the components directly from these fresh HLS outputs.
 
-The SNN's output includes four spike counts in addition to the class scores. With both IPs already packaged in Git, you can continue straight to Vivado.
+| Model | IP repository | `DEPTH_LOGITS_OUT` in the generated driver |
+| --- | --- | ---: |
+| CNN | `cnn/build/fir250/hls/impl/ip` | 5 |
+| Event-SNN | `snn/build/event_fir250/hls/impl/ip` | 9 |
+
+From the repo root in PowerShell, check both driver headers.
+
+```powershell
+$cnnHw = '.\cnn\build\fir250\hls\impl\ip\drivers\imu_cnn_v1_0\src\ximu_cnn_hw.h'
+$snnHw = '.\snn\build\event_fir250\hls\impl\ip\drivers\imu_snn_v1_0\src\ximu_snn_hw.h'
+Select-String -Path $cnnHw, $snnHw -Pattern 'DEPTH_LOGITS_OUT'
+```
+
+The Event-SNN writes five spike-count scores followed by four counters for the encoder and the three FC/LIF layers. The PS takes the register offsets from the freshly exported XSA.
 
 ## 4. Build and export the FIR design in Vivado
 
@@ -84,7 +113,7 @@ Expect `DFX: project ready` and two implementation runs. The SNN must come first
 
 1. In **Design Runs**, right-click `child_0_impl_1` and select **Launch Runs**. Vivado also runs `impl_1`. Wait for both to show `route_design Complete!` and check WNS and WHS are each at least zero.
 2. Dismiss the completion dialog. Select both runs and right-click **Generate Bitstream** (or **Generate Device Image**, depending on the menu). Wait for `write_bitstream Complete!` on both runs. [AMD DFX tutorial](https://docs.amd.com/r/2026.1-English/ug947-vivado-partial-reconfiguration-tutorial/Step-10-Implement-the-Configurations-and-Generate-Bitstreams)
-3. In the Tcl Console, run `source [file join $repo pl vivado export_dfx.tcl]`. The line `DFX: partial bitstreams written for:` should list `cnn` and `snn`.
+3. In the Tcl Console, run `source [file join $repo pl vivado export_dfx.tcl]`. The line `DFX: partial bitstreams written for:` should list `cnn` and `snn`. Then run `source [file join $repo pl vivado report_rp.tcl]` to save the timing and partition utilisation reports for this build.
 
 Check that all three exports have timestamps from this build:
 
@@ -124,19 +153,39 @@ On Ubuntu, run:
 "$imu_python" pc/imu_live.py --port "$imu_port"
 ```
 
-`info` should show `who_am_i 0x6C`, `imu_ok True`, `n_samples 200`, `filter fir` and the class count from step 3. Expect `no samples lost` for the stream and `PASS` for the filter check.
+`info` should show `who_am_i 0x6C`, `imu_ok True`, `app_version 3`, `n_samples 250`, `filter fir` and `n_classes 5`. Expect `no samples lost` for the stream and `PASS` for the filter check.
 
-In the browser, open `http://127.0.0.1:8000`. Select **Begge modeller → Anvend → Start på pc** and make a gesture when the page says **Optager**. Expect **200 / 200 samples**, raw and filtered curves, and a class with four or five scores per model. The gyro trigger is also available on the updated firmware with **SW1 high**. [Live dashboard and gyro settings](docs/imu_live.md)
+In the browser, open `http://127.0.0.1:8000`. Select **Begge modeller → Anvend → Start på pc** and make a gesture when the page says **Optager**. Expect **250 / 250 samples**, raw and filtered curves, and a class with five scores per model. The SNN slot holds Event-SNN. The gyro trigger is available with **SW1 high**. [Live dashboard and gyro settings](docs/imu_live.md)
 
-Stop the web server with **Ctrl+C** to release the port. With SW1 low, run replay using the test vectors for the two packaged models.
+Stop the web server with **Ctrl+C** to release the port. With SW1 low, verify each model against its software reference.
 
 ```powershell
-& $imuPython .\pc\replay_test.py --port $imuPort --models both
+& $imuPython .\pc\replay_test.py --port $imuPort --models both --repeat 5
 ```
 
-On Ubuntu, run `"$imu_python" pc/replay_test.py --port "$imu_port" --models both`. Expect a confusion matrix for each model and zero reported failed runs. Replay writes `replay.json` into each model's `results/` folder.
+On Ubuntu, run `"$imu_python" pc/replay_test.py --port "$imu_port" --models both --repeat 5`. Expect a confusion matrix for each model, zero failed runs and zero Event-SNN fixed-point output mismatches. Replay writes `replay.json` to each model's result folder. DFX load time and inference time appear as separate measurements.
 
-## 7. Record or change the models and filters
+## 7. Compare CNN and Event-SNN on paired windows
+
+The checked-in CNN and Event-SNN have different original split protocols. For a paired comparison, train the CNN on the Event-SNN's grouped `imu_v2` split. The Event-SNN package already carries its selected weights, encoder thresholds and reference outputs for 290 held-out windows.
+
+```powershell
+Expand-Archive -LiteralPath .\data.zip -DestinationPath .\cnn\build\recordings
+& $imuPython -m pip install tensorflow scikit-learn
+& $imuPython .\cnn\train_cnn.py --filter fir --data-root .\cnn\build\recordings\data\imu_v2 --split-manifest .\snn\event_model\split.csv --seed 1 --dropout 0.3 --tag v2_grouped
+```
+
+On Ubuntu, create `cnn/build/recordings` and extract the archive there with `unzip data.zip -d cnn/build/recordings`. Use the same Python arguments with forward slashes. The manifest selects all five classes. After training, repeat steps 3–6 with the newly exported CNN weights, then run paired replay.
+
+```powershell
+& $imuPython .\pc\replay_test.py --port $imuPort --models both --paired --repeat 5
+& $imuPython .\results\collect.py
+& $imuPython .\results\plot_results.py --config cnn_fir_s1_idle_v2_grouped --config snn_fir_s45_idle_event
+```
+
+`--paired` checks that the two models receive identical labelled input windows before either inference loop runs. Expect 290 windows per model with the shared split. Collect reports after the fresh build and paired replay so accuracy, latency and resource usage refer to the same hardware configuration.
+
+## 8. Record or change the models and filters
 
 To record a take, stop the dashboard and run `imu_tool.py record` from the same Python environment. **Enter** starts a take, or `--auto` gives a countdown. After the take, **Enter** saves it, **Space** repeats it, and **q** stops. In PowerShell, for example:
 
@@ -145,9 +194,9 @@ To record a take, stop the dashboard and run `imu_tool.py record` from the same 
 & $imuPython .\pc\imu_tool.py check .\data\imu\circle
 ```
 
-For Idle, capture stationary takes with the IMU mounted as for the other gestures. Train both models with `--include-idle` and export both HLS IPs. Check for output depths **5** and **9** using step 3, then repeat steps 4–6. On the board, test a gesture and an Idle take and run replay. Share the matching model weights, test vectors and both packaged IP directories together when the new build is ready. [Recording, training and HLS export](docs/imu_live.md)
+For Idle, capture stationary takes with the IMU mounted as for the other gestures. Keep whole recording runs together when creating train, validation and test splits. [Recording and live controls](docs/imu_live.md) · [Event-SNN checkpoint export](snn/README.md)
 
-If you change filter settings, run `filters/design_filters.py` with the PC Python environment. It regenerates `filters/filters.json`, `filters/fir_lowpass.coe`, `pl/hdl/iir_coeffs_pkg.vhd` and `pl/vivado/imu_params.tcl`. For IIR, use `set dfx_filter iir` in step 4, then use the `_iir.xsa`, `dfx_iir` full bitstream and `../../ps/bitstreams/iir` together in step 5. For an inference comparison use models trained with the corresponding preprocessing. For an optional RTL check on Linux or WSL with GHDL 4, run `cd pl/sim/imu && ./run_ghdl.sh`. [Filter design and training data](docs/imu_system.md)
+If you change filter settings, run `filters/design_filters.py` with the PC Python environment. It regenerates `filters/filters.json`, `filters/fir_lowpass.coe`, `pl/hdl/iir_coeffs_pkg.vhd` and `pl/vivado/imu_params.tcl`. The shipped Event-SNN weights and thresholds are for FIR. For raw or IIR, use model weights, encoder thresholds and vectors trained and exported for that preprocessing. For an IIR build set `dfx_filter iir` and point `dfx_ip_repos` to the corresponding fresh IP packages. Use the `_iir.xsa`, `dfx_iir` full bitstream and `../../ps/bitstreams/iir` together in step 5. For an optional RTL check on Linux or WSL with GHDL 4, run `cd pl/sim/imu && ./run_ghdl.sh`. [Filter design and training data](docs/imu_system.md)
 
 ## Troubleshooting
 
@@ -156,6 +205,7 @@ If you change filter settings, run `filters/design_filters.py` with the PC Pytho
 | `BASIC ... does not cover DFX` | Load the Enterprise licence and check `get_vivado_tier` in step 0. |
 | `PYNQ-Z2 board files are not installed` | Install the board files and run the script from the GUI. Batch mode may require `board.repoPaths` set to the installed board-store path. |
 | `couldn't read file ... dfx_project.tcl` | Set `repo` to your own absolute path in step 4. |
+| `missing HLS package` | Generate both fresh IPs in step 3. The tracked four-class packages are from earlier builds. |
 | `create_project` cannot remove `dfx_<filter>.runs` | Wait for any old runs to finish and close the old Vivado project. |
 | `file not found: cnn_partial.bin` | Export both finished runs and check the include directory in `UserConfig.cmake`. |
 | Build cannot find the domain or BSP | Build `platform` and check your local `domain_path` in `app.yaml`. |

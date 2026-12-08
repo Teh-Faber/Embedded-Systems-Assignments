@@ -41,7 +41,7 @@ The PS sends the time of the whole switch to the PC as a type 4 frame before the
 
 ## When the IMU models are exported
 
-1. **Check the generated headers.** The app reads register offsets and widths from each exported `x<top>_hw.h` in `pl/ip/<top>/drivers/<top>_v1_0/src/`. `LOGITS_OUT_DEPTH` gives the class count in the CNN and includes four extra spike counts in the SNN.
+1. **Check the generated headers.** The app reads register offsets and widths from the exported driver's `x<top>_hw.h`. [Build guide step 3](../build_guide.md#3-build-and-verify-both-hls-ips) locates both headers. For FIR250, `DEPTH_LOGITS_OUT` is 5 for CNN and 9 for Event-SNN, which includes four activity counters.
 
    | Field | In the header |
    |---|---|

@@ -11,9 +11,9 @@
 # pl/vivado/imu_params.tcl. All three files come from filters/design_filters.py.
 #
 # The script builds the static block design and one reconfigurable module (RM)
-# per HLS IP it finds in pl/ip/. It can be run before the IPs exist: the static
-# part is then created with the partition left open. Run it again after an IP
-# has been exported. It deletes and recreates the project every time.
+# per HLS IP. The default IMU pair uses the packages built by build_guide.md.
+# For custom modules, set modules and optionally dfx_ip_repos before sourcing.
+# The script deletes and recreates the project every time.
 #
 # See pl/README.md for the design and for what to do after this script.
 
@@ -46,12 +46,25 @@ set rp_range  64K
 # AXI address of the IMU capture BRAM. ps/ps_imu.c uses the same value.
 set imu_bram_offset 0x42000000
 set imu_bram_range  16K
-# RM name -> top-level name of the HLS IP that goes in it. Set "modules"
-# before sourcing to use other IPs (e.g. the IMU models once they exist).
-# ds_cnn and snn_mlp are the image models of assignment 2. They are temporary
-# placeholders until the IMU models are exported (pl/ip/README.md).
+# RM name -> top-level name. The wider SNN control interface comes first.
+set imu_modules {rm_snn imu_snn rm_cnn imu_cnn}
 if {![info exists modules]} {
-    set modules {rm_cnn ds_cnn rm_snn snn_mlp}
+    set modules $imu_modules
+}
+set use_imu_pair [expr {[lrange $modules 0 end] eq $imu_modules}]
+if {[info exists dfx_ip_repos]} {
+    set ip_repos $dfx_ip_repos
+} elseif {$use_imu_pair} {
+    set ip_repos [list \
+        [file join $repo_dir snn build event_fir250 hls impl ip] \
+        [file join $repo_dir cnn build fir250 hls impl ip]]
+    foreach ip_repo $ip_repos {
+        if {![file isfile [file join $ip_repo component.xml]]} {
+            error "DFX: missing HLS package in $ip_repo. Build the two 250-sample IPs using build_guide.md."
+        }
+    }
+} else {
+    set ip_repos [list [file join $pl_dir ip]]
 }
 
 # ----------------------------------------------------------------------------
@@ -65,7 +78,7 @@ if {$board eq ""} {
            <Vivado>/data/boards/board_files/pynq-z2) and run the script again."
 }
 set_property board_part $board [current_project]
-set_property ip_repo_paths [file join $pl_dir ip] [current_project]
+set_property ip_repo_paths $ip_repos [current_project]
 update_ip_catalog
 set_property PR_FLOW 1 [current_project]
 
@@ -136,7 +149,10 @@ set rm_names {}
 foreach {rm top} $modules {
     set ipdef [lindex [get_ipdefs -quiet -filter "NAME == $top"] end]
     if {$ipdef eq ""} {
-        puts "DFX: no IP named '$top' in [file join $pl_dir ip]. $rm is skipped."
+        if {$use_imu_pair} {
+            error "DFX: expected '$top' in the freshly generated IP repositories: $ip_repos"
+        }
+        puts "DFX: no IP named '$top' in $ip_repos. $rm is skipped."
         continue
     }
     puts "DFX: $rm uses $ipdef"
