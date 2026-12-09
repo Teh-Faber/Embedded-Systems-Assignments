@@ -13,7 +13,9 @@
 # pl/vivado/imu_params.tcl. All three files come from filters/design_filters.py.
 #
 # The script builds the static block design and one reconfigurable module (RM)
-# per HLS IP. The default IMU pair uses the packages built by build_guide.md.
+# per HLS IP. Without arguments it builds dfx_iir. The default IMU pair uses the
+# packages built by build_guide.md for the chosen filter:
+# snn/build/event_<filter>250 and cnn/build/<filter>250.
 # For custom modules, set modules and optionally dfx_ip_repos before sourcing.
 # The script deletes and recreates the project every time.
 #
@@ -28,7 +30,7 @@ if {[info exists argv] && [llength $argv] > 0} {
     set dfx_filter [lindex $argv 0]
 }
 if {![info exists dfx_filter]} {
-    set dfx_filter fir
+    set dfx_filter iir
 }
 if {$dfx_filter ni {fir iir raw}} {
     error "dfx_filter must be fir, iir or raw, not '$dfx_filter'"
@@ -58,8 +60,8 @@ if {[info exists dfx_ip_repos]} {
     set ip_repos $dfx_ip_repos
 } elseif {$use_imu_pair} {
     set ip_repos [list \
-        [file join $repo_dir snn build event_fir250 hls impl ip] \
-        [file join $repo_dir cnn build fir250 hls impl ip]]
+        [file join $repo_dir snn build event_${dfx_filter}250 hls impl ip] \
+        [file join $repo_dir cnn build ${dfx_filter}250 hls impl ip]]
     foreach ip_repo $ip_repos {
         if {![file isfile [file join $ip_repo component.xml]]} {
             error "DFX: missing HLS package in $ip_repo. Build the two 250-sample IPs using build_guide.md."

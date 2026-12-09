@@ -25,9 +25,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "results"
 
+# HLS work folder per model; {filter} is the model's filter from run_info.txt (build_guide.md naming)
 MODELS = {
-    "cnn": {"run_dir": REPO / "cnn" / "trained_model", "top": "imu_cnn", "hls": REPO / "cnn" / "build" / "fir250"},
-    "snn": {"run_dir": REPO / "snn" / "event_model", "top": "imu_snn", "hls": REPO / "snn" / "build" / "event_fir250"},
+    "cnn": {"run_dir": REPO / "cnn" / "trained_model", "top": "imu_cnn", "hls": REPO / "cnn" / "build" / "{filter}250"},
+    "snn": {"run_dir": REPO / "snn" / "event_model", "top": "imu_snn", "hls": REPO / "snn" / "build" / "event_{filter}250"},
 }
 
 
@@ -197,11 +198,12 @@ def collect_model(model, cfg, default_filter):
 
     # HLS: copy the reports, then parse the copies
     hls_out = out_dir / "hls"
+    hls_dir = cfg["hls"].with_name(cfg["hls"].name.format(filter=flt))   # e.g. build/iir250
     hls_out.mkdir(parents=True, exist_ok=True)
     trained_at = (cfg["run_dir"] / "run_info.txt").stat().st_mtime
     for src, dst, parser in [
-        (cfg["hls"] / "hls" / "csim" / "report" / f"{cfg['top']}_csim.log", "csim.log", parse_csim),
-        (cfg["hls"] / "hls" / "syn" / "report" / f"{cfg['top']}_csynth.rpt", "csynth.rpt", parse_csynth),
+        (hls_dir / "hls" / "csim" / "report" / f"{cfg['top']}_csim.log", "csim.log", parse_csim),
+        (hls_dir / "hls" / "syn" / "report" / f"{cfg['top']}_csynth.rpt", "csynth.rpt", parse_csynth),
     ]:
         if src.exists():
             if src.stat().st_mtime < trained_at:

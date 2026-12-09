@@ -1,10 +1,10 @@
-seed=2
-filter=fir
+seed=3
+filter=iir
 split_seed=42
 root=../data/imu_v2
 classes=['circle', 'square', 'stroke', 'triangle', 'idle']
 include_idle=True
-channels=['fir_a_x', 'fir_a_y', 'fir_a_z', 'fir_g_x', 'fir_g_y', 'fir_g_z']
+channels=['iir_a_x', 'iir_a_y', 'iir_a_z', 'iir_g_x', 'iir_g_y', 'iir_g_z']
 window=250 stride=10
 augment=True aug_stride=2 aug_scale=0.1 aug_noise=0.02
 splits=grouped takes, see reports/split_manifest.csv

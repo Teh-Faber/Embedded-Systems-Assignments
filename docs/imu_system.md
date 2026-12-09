@@ -2,14 +2,15 @@
 
 The static DFX design reads the LSM6DSO32 on PMOD JB, filters the samples and keeps the newest window in a BRAM ring. The PS streams samples over UART and runs the CNN and SNN in the reconfigurable partition.
 
-There are two static designs, identical except for the filter:
+There are three static designs, identical except for the filter. The main build uses `dfx_iir`.
 
 | Design | Filter | Built from |
 |---|---|---|
 | `dfx_fir` | Xilinx FIR Compiler, 31-tap low-pass (lab 6 flow, `.coe` file) | `filters/fir_lowpass.coe` |
 | `dfx_iir` | `pl/hdl/iir_mc.vhd`, 4th-order Butterworth as two biquads (Vivado has no IIR IP) | `pl/hdl/iir_coeffs_pkg.vhd` |
+| `dfx_raw` | none: `imu_capture` with FILTER_ID 0 writes the raw samples to the filtered ring | |
 
-Both filters are designed by `filters/design_filters.py` and have their −3 dB point at 8 Hz, so they can be compared at the same bandwidth: the FIR has linear phase and 144 ms delay, the IIR about 52 ms with non-linear phase. These are starting values. The mini project asks for the cutoff to be justified from training/validation data: record first (raw data is always stored), then choose, run the script again and rebuild.
+Both filters are designed by `filters/design_filters.py` with their −3 dB point at 8 Hz at the nominal 104 Hz, so they can be compared at the same bandwidth. At the 98.94 Hz measured on the recording board this is 7.6 Hz. `filters/analyze_filters.py` checks the cutoff on the train and validation takes only and writes `results/filter_analysis/`. 95 % of the gesture power is below 10 Hz. Both filters attenuate 10–49.5 Hz by about 22 dB (accelerometer) and 18 dB (gyro) and pass 0.5–4 Hz within 0.25 dB. The measured delay in the gesture band is 151 ms for the FIR (linear phase) and 58 ms for the IIR (non-linear phase). IIR is used: the same noise removal at about a third of the delay, no model was less accurate with it on the board, and it uses about 1 % more of the device than FIR (see the board verification below).
 
 ## Block diagram
 
@@ -36,15 +37,15 @@ Both filters are designed by `filters/design_filters.py` and have their −3 dB 
 
 | Item | Value | Where it is set |
 |---|---|---|
-| Sensor output data rate | 104 Hz nominal (CTRL1_XL = 0x40, CTRL2_G = 0x44); 97.6 Hz measured on the test board | `design_filters.py --fs` |
+| Sensor output data rate | 104 Hz nominal (CTRL1_XL = 0x40, CTRL2_G = 0x44); 97.6 Hz measured on the first test board, 98.94 Hz on the board used for the dataset | `design_filters.py --fs` |
 | Ranges | ±4 g (0.122 mg/LSB), ±500 dps (17.5 mdps/LSB) | `--accel-fs-g`, `--gyro-fs-dps` |
-| Window | 250 samples (about 2.56 s at 97.6 Hz) on main | `--n-samples` (0: `--fs` × `--window-s`) |
+| Window | 250 samples (about 2.52 s at 98.94 Hz) on main | `--n-samples` (0: `--fs` × `--window-s`) |
 | Channel order | a_x, a_y, a_z, g_x, g_y, g_z, int16 raw sensor units | fixed |
 | Ring length | 251 slots (window + 1, see below) | derived |
 
 The PL polls the sensor's STATUS_REG every 100 µs and reads the 12 data bytes in one burst when both accel and gyro have new data. Every sensor sample is read exactly once at the sensor's own rate, so there are no duplicates or drops when the sensor's clock and the FPGA's differ. The sensor's internal digital low-pass at ODR/2 is the anti-aliasing filter (lab 6, part 4), since nothing is decimated in the PL. With BDU set, accel and gyro of one sample belong together. The gyro range is ±500 dps instead of assignment 1's ±250, because fast wrist turns while drawing exceed 250 dps.
 
-The sensor's own oscillator sets the sample rate. The LSM6DSO32 on the test board gives 97.6 Hz, not 104 Hz (measured on 26 Nov 2026 over 60 s against the PC clock; the PL timestamps agree with the PC clock to 0.01 %). No samples are lost: the interval is a constant 10.24 ms. Use the timestamps in the recordings when the real time matters. The filters are designed for 104 Hz, so on this sensor all their frequencies are 6 % lower (FIR and IIR −3 dB near 7.5 Hz).
+The sensor's own oscillator sets the sample rate. The LSM6DSO32 on the test board gives 97.6 Hz, not 104 Hz (measured on 26 Nov 2026 over 60 s against the PC clock; the PL timestamps agree with the PC clock to 0.01 %). No samples are lost: the interval is a constant 10.24 ms. Use the timestamps in the recordings when the real time matters. The filters are designed for 104 Hz, so on this sensor all their frequencies are 6 % lower (FIR and IIR −3 dB near 7.5 Hz). The sensor on the board used for the dataset and all measurements from 9 Dec 2026 gives 98.94 Hz, 5 % below nominal (−3 dB at 7.6 Hz).
 
 `design_filters.py` writes `pl/vivado/imu_params.tcl`; `dfx_project.tcl` reads it, so the sampling rate, window length and filters can't get out of step.
 
@@ -214,4 +215,35 @@ Faults found on the board, and the fixes:
 2. The IIR design missed timing by 0.1 ns: two roundings and a saturation in one clock cycle in `iir_mc.vhd`. Fix: the int16 output has its own cycle (`S_ROUND`).
 3. A PS read of COUNT in the same clock cycle as the PL write of COUNT returned invalid data (both BRAM ports are WRITE_FIRST). The stream then started again from an old index. Fix: `rd_hdr()` in `ps_imu.c` reads a header word until two reads agree.
 
-See the [main README](../README.md) for the later board replay of the four-class IMU models.
+## Verification on the board (9 Dec 2026)
+
+PYNQ-Z2 and LSM6DSO32 used for the dataset (98.94 Hz), five classes, 250 samples. Replay uses the 700 held-out windows of `final.csv` with `pc/replay_test.py --repeat 5`.
+
+| Model | Filter | Board accuracy | Agreement with Python | Mean inference |
+|---|---|---:|---:|---:|
+| CNN | raw | 98.1 % | 699/700 | 109 µs |
+| CNN | FIR | 96.6 % | 698/700 | 109 µs |
+| CNN | IIR | 99.6 % | 700/700 | 109 µs |
+| Event-SNN | raw | 90.4 % | 700/700 | 4.00 ms |
+| Event-SNN | FIR | 90.7 % | 700/700 | 3.67 ms |
+| Event-SNN | IIR | 91.7 % | 700/700 | 3.63 ms |
+
+The Event-SNN agrees with Python in the class and all nine output words. Results: `results/<config>/board/replay.json`.
+
+| What | Result |
+|---|---|
+| Hardware filter (`check`) | FIR and IIR bit-exact with `filter_model.py`; IIR checked over 11,874 values (`results/filter_check/`) |
+| IIR build timing | WNS +0.83 ns (CNN configuration), +0.74 ns (SNN), WHS +0.02 ns (`results/vivado_iir/`) |
+| Filter cost against raw | FIR +232 LUT, +220 FF, +0.5 BRAM, +1 DSP. IIR +717 LUT, +1,165 FF, 0 BRAM, +1 DSP |
+| Protocol (`pc/board_selftest.py`) | 25 checks pass, including malformed requests, resync after garbage, a 5 s stream without loss and refusal with SW1 high |
+| Live session, IIR, 31 labelled captures | CNN 29/31, Event-SNN 21/31 (4 of 6 restless Idle captures taken as stroke). End to end 41 ± 24 ms (CNN), 43 ± 22 ms (Event-SNN). 0 samples lost (`results/live/summary_iir_170449.json`) |
+
+Resource use of the IIR design:
+
+| Part | LUT | FF | BRAM | DSP |
+|---|---:|---:|---:|---:|
+| Static | 2,160 | 3,063 | 4 | 1 |
+| CNN partition | 2,613 | 3,107 | 26.5 | 77 |
+| Event-SNN partition | 4,091 | 5,215 | 7.5 | 8 |
+| Device with CNN loaded | 9.0 % | 5.8 % | 21.8 % | 35.5 % |
+| Device with Event-SNN loaded | 11.8 % | 7.8 % | 8.2 % | 4.1 % |
