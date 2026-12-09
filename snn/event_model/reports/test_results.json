@@ -1,7 +1,7 @@
 {
   "model": "snn",
   "architecture": "event",
-  "config": "snn_fir_s43_idle_event",
+  "config": "snn_fir_s44_idle_event",
   "filter": "fir",
   "window": 250,
   "classes": [
@@ -12,47 +12,47 @@
     "idle"
   ],
   "eval_stride": 10,
-  "seed": 43,
-  "best_epoch": 92,
+  "seed": 44,
+  "best_epoch": 89,
   "settings": {
     "stride": 2,
-    "delta_threshold": 0.25,
+    "delta_threshold": 0.15,
     "beta": 0.9,
     "lr": 0.001,
     "augmentation": "original",
     "time_stretch": 0.0
   },
   "encoder_thresholds": [
-    114,
-    94,
-    11,
-    32,
-    67,
-    217
+    68,
+    56,
+    6,
+    19,
+    40,
+    130
   ],
   "data_sha256": "4aa536b2120b1f9991faf5fa1653e788e8657b6242171f9a38e03c3dfc763678",
-  "checkpoint": "event_01_s43.pt",
-  "checkpoint_sha256": "f281d5c72f9687c6f31eddcf14129055dd84c12149d085e755e27e8994384b69",
+  "checkpoint": "event_01_s44.pt",
+  "checkpoint_sha256": "71ca93be34ac73df0276b7a8cefa1155f68e4cf7d98b811072eb65876949be2c",
   "validation": {
-    "accuracy": 0.9854545454545455,
-    "balanced_accuracy": 0.9866666666666667,
-    "gesture_accuracy": 0.99,
-    "idle_recall": 0.9733333333333334,
+    "accuracy": 0.9963636363636363,
+    "balanced_accuracy": 0.9966666666666667,
+    "gesture_accuracy": 0.9975,
+    "idle_recall": 0.9933333333333333,
     "gesture_to_idle": 0,
-    "idle_to_gesture": 4,
+    "idle_to_gesture": 1,
     "confusion": [
       [
-        99,
+        100,
         0,
-        1,
+        0,
         0,
         0
       ],
       [
         0,
-        98,
+        99,
         0,
-        2,
+        1,
         0
       ],
       [
@@ -64,50 +64,50 @@
       ],
       [
         0,
-        1,
         0,
-        99,
+        0,
+        100,
         0
       ],
       [
         0,
         0,
-        4,
+        1,
         0,
-        146
+        149
       ]
     ]
   },
   "n_test_windows": 700,
   "reference_precision": "fixed_point",
-  "test_accuracy": 0.8771428571428571,
+  "test_accuracy": 0.9071428571428571,
   "confusion": [
     [
       93,
-      5,
-      2,
+      7,
+      0,
       0,
       0
     ],
     [
-      11,
-      85,
-      1,
+      0,
+      97,
+      0,
       3,
       0
     ],
     [
       0,
-      0,
-      70,
-      2,
-      28
+      1,
+      74,
+      4,
+      21
     ],
     [
-      4,
-      30,
+      1,
+      28,
       0,
-      66,
+      71,
       0
     ],
     [

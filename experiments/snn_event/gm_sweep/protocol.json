@@ -1,0 +1,35 @@
+{
+  "data_sha256": "4aa536b2120b1f9991faf5fa1653e788e8657b6242171f9a38e03c3dfc763678",
+  "window": 250,
+  "filter": "fir",
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "split": "grouped manifest",
+  "eval_stride": 10,
+  "sweep": "delta-threshold",
+  "seeds": [
+    43,
+    44
+  ],
+  "epochs": 30,
+  "from_sweeps": [
+    "C:\\es_projects\\mini_project\\software-final-20261208-075614574\\time-stretch-20261208-115016725\\folds-20261208-115255602"
+  ],
+  "batch_size": 32,
+  "device": "cpu",
+  "torch": "2.15.0+cpu",
+  "cross_validation": {
+    "folds": 3,
+    "seed": 42,
+    "manifest_sha256": [
+      "387417b0af37fcdcd226139b6644d1d17698d5e49c21c739099de3463ef01937",
+      "377272ad463605558b7d00d69e0deb8aea065be6802f770aaed8119a6e453d93",
+      "bb1d678f49b0f205c44fd4ab1ecda2fb8ad4b65243d87e4000a46165c0987b6b"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Wed Dec  9 11:10:00 2026
+| Date         : Wed Dec  9 14:32:42 2026
 | Host         : root running 64-bit Ubuntu 24.04.5 LTS
 | Command      : report_timing_summary -file /home/morten/workspace/Embedded-Systems-Assignments/results/vivado_raw/timing_snn.rpt
 | Design       : dfx_static_wrapper
@@ -138,7 +138,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      0.615        0.000                      0                20409        0.028        0.000                      0                20409        3.750        0.000                       0                  7969  
+      0.753        0.000                      0                20270        0.028        0.000                      0                20270        3.750        0.000                       0                  7840  
 
 
 All user specified timing constraints are met.
@@ -161,7 +161,7 @@ clk_fpga_0  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk_fpga_0          0.615        0.000                      0                20409        0.028        0.000                      0                20409        3.750        0.000                       0                  7969  
+clk_fpga_0          0.753        0.000                      0                20270        0.028        0.000                      0                20270        3.750        0.000                       0                  7840  
 
 
 ------------------------------------------------------------------------------------------------
@@ -192,7 +192,7 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  clk_fpga_0
   To Clock:  clk_fpga_0
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.615ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.753ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.028ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        3.750ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
@@ -200,20 +200,20 @@ PW    :            0  Failing Endpoints,  Worst Slack        3.750ns,  Total Vio
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.615ns  (required time - arrival time)
-  Source:                 dfx_static_i/rp/accel/inst/grp_classify_fu_187/ap_CS_fsm_reg[11]_rep__1/C
+Slack (MET) :             0.753ns  (required time - arrival time)
+  Source:                 dfx_static_i/sc_mem/inst/s00_nodes/s00_ar_node/inst/inst_si_handler/arb_stall_r_reg/C
+                            (rising edge-triggered cell FDSE clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/sect_cnt_msb_reg[13]/CE
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/buff0_reg/PCIN[0]
-                            (rising edge-triggered cell DSP48E1 clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             clk_fpga_0
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (clk_fpga_0 rise@10.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        7.924ns  (logic 4.493ns (56.701%)  route 3.431ns (43.299%))
-  Logic Levels:           2  (DSP48E1=1 LUT5=1)
-  Clock Path Skew:        0.094ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    2.884ns = ( 12.884 - 10.000 ) 
-    Source Clock Delay      (SCD):    3.020ns
-    Clock Pessimism Removal (CPR):    0.230ns
+  Data Path Delay:        8.848ns  (logic 2.023ns (22.864%)  route 6.825ns (77.136%))
+  Logic Levels:           7  (LUT2=4 LUT3=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.040ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.658ns = ( 12.658 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.927ns
+    Clock Pessimism Removal (CPR):    0.229ns
   Clock Uncertainty:      0.154ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
     Total Input Jitter      (TIJ):    0.300ns
@@ -227,17 +227,26 @@ Slack (MET) :             0.615ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000     0.000 r  static                              dfx_static_i/ps7/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.193     1.193    static                              dfx_static_i/ps7/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101     1.294 r  static                              dfx_static_i/ps7/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7970, routed)        1.726     3.020    boundary                            dfx_static_i/rp/accel/inst/grp_classify_fu_187/ap_clk
-    SLICE_X62Y35         FDRE                                         r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/grp_classify_fu_187/ap_CS_fsm_reg[11]_rep__1/C
+                         net (fo=7841, routed)        1.633     2.927    static                              dfx_static_i/sc_mem/inst/s00_nodes/s00_ar_node/inst/inst_si_handler/s_sc_aclk
+    SLICE_X49Y72         FDSE                                         r  static                              dfx_static_i/sc_mem/inst/s00_nodes/s00_ar_node/inst/inst_si_handler/arb_stall_r_reg/C
   -------------------------------------------------------------------    -------------------------------------------------------
-    SLICE_X62Y35         FDRE (Prop_fdre_C_Q)         0.518     3.538 r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/grp_classify_fu_187/ap_CS_fsm_reg[11]_rep__1/Q
-                         net (fo=96, routed)          1.506     5.044    reconfigurable                      dfx_static_i/rp/accel/inst/grp_classify_fu_187/grp_fc_lif_32_5_1_s_fu_662/tmp_product
-    SLICE_X45Y31         LUT5 (Prop_lut5_I3_O)        0.124     5.168 r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/grp_classify_fu_187/grp_fc_lif_32_5_1_s_fu_662/tmp_product_i_8__1/O
-                         net (fo=6, routed)           1.923     7.091    reconfigurable                      dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/A[8]
-    DSP48_X3Y12          DSP48E1 (Prop_dsp48e1_B[8]_PCOUT[0])
-                                                      3.851    10.942 r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/tmp_product/PCOUT[0]
-                         net (fo=1, routed)           0.002    10.944    reconfigurable                      dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/tmp_product_n_162
-    DSP48_X3Y13          DSP48E1                                      r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/buff0_reg/PCIN[0]
+    SLICE_X49Y72         FDSE (Prop_fdse_C_Q)         0.456     3.383 f  static                              dfx_static_i/sc_mem/inst/s00_nodes/s00_ar_node/inst/inst_si_handler/arb_stall_r_reg/Q
+                         net (fo=10, routed)          0.742     4.125    static                              dfx_static_i/sc_mem/inst/s00_entry_pipeline/s00_si_converter/inst/m_axi_arready
+    SLICE_X49Y69         LUT2 (Prop_lut2_I0_O)        0.150     4.275 r  static                              dfx_static_i/sc_mem/inst/s00_entry_pipeline/s00_si_converter/inst/s_axi_arready_INST_0/O
+                         net (fo=6, routed)           0.669     4.943    static                              dfx_static_i/sc_mem/inst/s00_entry_pipeline/s00_transaction_regulator/inst/gen_endpoint.gen_r_singleorder.r_singleorder/gen_id_fifo.singleorder_fifo/m_axi_arready
+    SLICE_X49Y67         LUT2 (Prop_lut2_I0_O)        0.357     5.300 r  static                              dfx_static_i/sc_mem/inst/s00_entry_pipeline/s00_transaction_regulator/inst/gen_endpoint.gen_r_singleorder.r_singleorder/gen_id_fifo.singleorder_fifo/s_axi_arready_INST_0/O
+                         net (fo=4, routed)           0.748     6.048    static                              dfx_static_i/sc_mem/inst/s00_entry_pipeline/s00_mmu/inst/m_axi_arready
+    SLICE_X48Y64         LUT3 (Prop_lut3_I1_O)        0.361     6.409 r  static                              dfx_static_i/sc_mem/inst/s00_entry_pipeline/s00_mmu/inst/s_axi_arready_INST_0/O
+                         net (fo=1, routed)           0.279     6.688    static                              dfx_static_i/decoupler/U0/<hidden>
+    SLICE_X48Y64         LUT2 (Prop_lut2_I0_O)        0.327     7.015 r  static                              dfx_static_i/decoupler/U0/<hidden>/<hidden>
+                         net (fo=15, routed)          1.525     8.540    boundary                            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/rs_req/m_axi_gmem_ARREADY
+    SLICE_X33Y61         LUT6 (Prop_lut6_I2_O)        0.124     8.664 r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/rs_req/could_multi_bursts.first_loop_i_1/O
+                         net (fo=102, routed)         1.103     9.767    reconfigurable                      dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/rs_req/p_17_in
+    SLICE_X34Y81         LUT5 (Prop_lut5_I3_O)        0.124     9.891 r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/rs_req/sect_total[19]_i_1/O
+                         net (fo=170, routed)         0.576    10.466    reconfigurable                      dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/rs_req/next_req
+    SLICE_X32Y82         LUT2 (Prop_lut2_I0_O)        0.124    10.590 r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/rs_req/sect_cnt_lsb[19]_i_1/O
+                         net (fo=53, routed)          1.184    11.775    reconfigurable                      dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/sect_cnt_lsb_0[0]
+    SLICE_X43Y94         FDRE                                         r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/sect_cnt_msb_reg[13]/CE
   -------------------------------------------------------------------    -------------------------------------------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -245,17 +254,16 @@ Slack (MET) :             0.615ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000    10.000 r  static                              dfx_static_i/ps7/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.088    11.088    static                              dfx_static_i/ps7/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    11.179 r  static                              dfx_static_i/ps7/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7970, routed)        1.705    12.884    boundary                            dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/ap_clk
-    DSP48_X3Y13          DSP48E1                                      r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/buff0_reg/CLK
-                         clock pessimism              0.230    13.114                                            <hidden>
-                         clock uncertainty           -0.154    12.959                                            <hidden>
-    DSP48_X3Y13          DSP48E1 (Setup_dsp48e1_CLK_PCIN[0])
-                                                     -1.400    11.559    reconfigurable   pblock_rp              dfx_static_i/rp/accel/inst/grp_classify_fu_187/mul_32s_16ns_47_2_1_U233/buff0_reg
+                         net (fo=7841, routed)        1.479    12.658    boundary                            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/ap_clk
+    SLICE_X43Y94         FDRE                                         r  reconfigurable pblock_rp            dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/sect_cnt_msb_reg[13]/C
+                         clock pessimism              0.229    12.887                                            <hidden>
+                         clock uncertainty           -0.154    12.733                                            <hidden>
+    SLICE_X43Y94         FDRE (Setup_fdre_C_CE)      -0.205    12.528    reconfigurable   pblock_rp              dfx_static_i/rp/accel/inst/gmem_m_axi_U/bus_read/rreq_burst_conv/burst_sequential/sect_cnt_msb_reg[13]
   -------------------------------------------------------------------
-                         required time                         11.559                                            <hidden>
-                         arrival time                         -10.944                                            <hidden>
+                         required time                         12.528                                            <hidden>
+                         arrival time                         -11.775                                            <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.615                                            <hidden>
+                         slack                                  0.753                                            <hidden>
 
 
 
@@ -285,7 +293,7 @@ Slack (MET) :             0.028ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  static         dfx_static_i/ps7/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.310     0.310    static         dfx_static_i/ps7/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026     0.336 r  static         dfx_static_i/ps7/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7970, routed)        0.641     0.977    static         dfx_static_i/sc_ctrl/inst/sc_ul/inst/gen_axi_full_nxm.sasd_inst/aclk
+                         net (fo=7841, routed)        0.641     0.977    static         dfx_static_i/sc_ctrl/inst/sc_ul/inst/gen_axi_full_nxm.sasd_inst/aclk
     SLICE_X34Y101        FDRE                                         r  static         dfx_static_i/sc_ctrl/inst/sc_ul/inst/gen_axi_full_nxm.sasd_inst/gen_write.m_wdata_reg[8]/C
   -------------------------------------------------------------------    ----------------------------------
     SLICE_X34Y101        FDRE (Prop_fdre_C_Q)         0.164     1.141 r  static         dfx_static_i/sc_ctrl/inst/sc_ul/inst/gen_axi_full_nxm.sasd_inst/gen_write.m_wdata_reg[8]/Q
@@ -298,7 +306,7 @@ Slack (MET) :             0.028ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  static         dfx_static_i/ps7/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.337     0.337    static         dfx_static_i/ps7/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029     0.366 r  static         dfx_static_i/ps7/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7970, routed)        0.953     1.319    static         dfx_static_i/imu_bram/U0/inst_blk_mem_gen/gnbram.gnative_mem_map_bmg.native_mem_map_blk_mem_gen/valid.cstr/ramloop[1].ram.r/prim_noinit.ram/clka
+                         net (fo=7841, routed)        0.953     1.319    static         dfx_static_i/imu_bram/U0/inst_blk_mem_gen/gnbram.gnative_mem_map_bmg.native_mem_map_blk_mem_gen/valid.cstr/ramloop[1].ram.r/prim_noinit.ram/clka
     RAMB36_X2Y20         RAMB36E1                                     r  static         dfx_static_i/imu_bram/U0/inst_blk_mem_gen/gnbram.gnative_mem_map_bmg.native_mem_map_blk_mem_gen/valid.cstr/ramloop[1].ram.r/prim_noinit.ram/DEVICE_7SERIES.WITH_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.TDP_SP36_NO_ECC_ATTR.ram/CLKARDCLK
                          clock pessimism             -0.268     1.051                     <hidden>
     RAMB36_X2Y20         RAMB36E1 (Hold_ramb36e1_CLKARDCLK_DIADI[0])
@@ -322,8 +330,8 @@ Sources:            { dfx_static_i/ps7/inst/PS7_i/FCLKCLK[0] }
 
 Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
 Min Period        n/a     RAMB18E1/CLKARDCLK  n/a            2.944         10.000      7.056      RAMB18_X0Y18  dfx_static_i/rp/accel/inst/gmem_m_axi_U/load_unit_0/buff_rdata/U_fifo_mem/mem_reg/CLKARDCLK
-Low Pulse Width   Slow    RAMD32/CLK          n/a            1.250         5.000       3.750      SLICE_X42Y90  dfx_static_i/rp/accel/inst/control_s_axi_U/int_logits_out/mem_reg_0_15_0_5/RAMA/CLK
-High Pulse Width  Slow    RAMD32/CLK          n/a            1.250         5.000       3.750      SLICE_X42Y90  dfx_static_i/rp/accel/inst/control_s_axi_U/int_logits_out/mem_reg_0_15_0_5/RAMA/CLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.250         5.000       3.750      SLICE_X38Y90  dfx_static_i/rp/accel/inst/control_s_axi_U/int_logits_out/mem_reg_0_15_0_5/RAMA/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.250         5.000       3.750      SLICE_X38Y90  dfx_static_i/rp/accel/inst/control_s_axi_U/int_logits_out/mem_reg_0_15_0_5/RAMA/CLK
 
 
 

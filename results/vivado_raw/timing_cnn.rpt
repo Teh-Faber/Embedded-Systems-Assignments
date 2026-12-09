@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Wed Dec  9 11:09:49 2026
+| Date         : Wed Dec  9 14:32:32 2026
 | Host         : root running 64-bit Ubuntu 24.04.5 LTS
 | Command      : report_timing_summary -file /home/morten/workspace/Embedded-Systems-Assignments/results/vivado_raw/timing_cnn.rpt
 | Design       : dfx_static_wrapper
