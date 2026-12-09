@@ -2,9 +2,9 @@
 
 const el = (id) => document.getElementById(id);
 const colors = ["#64dcca", "#f5bb6e", "#aab6ff"];
-const phaseNames = { capturing: "Optager", running: "Beregner", done: "Resultat", error: "Fejl" };
-const triggers = { gyro: "Gyro", pc: "Pc" };
-const number = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 2 });
+const phaseNames = { capturing: "Capturing", running: "Running", done: "Result", error: "Error" };
+const triggers = { gyro: "Gyro", pc: "PC" };
+const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
 const fields = ["model", "high", "low", "pre"];
 let socket, snapshot, epoch = -1, rows = [], signalRows = [];
 let pending, lastResults;
@@ -34,9 +34,9 @@ function connect() {
   socket.addEventListener("close", () => {
     snapshot = undefined;
     pending = undefined;
-    el("connection").textContent = "Forbindelsen til Python-serveren er afbrudt";
+    el("connection").textContent = "The connection to the Python server was lost";
     el("connection").classList.remove("online");
-    ["start", "apply", "gyro-settings"].forEach((id) => { el(id).disabled = true; });
+    ["start", "apply", "gyro-settings", "expected"].forEach((id) => { el(id).disabled = true; });
     setTimeout(connect, 1500);
   });
 }
@@ -45,8 +45,21 @@ function syncFields(settings) {
   for (const id of fields) el(id).value = settings[id];
 }
 
+// Expected-gesture choices come from the server, so the log and the page use the same names
+function syncExpected(data) {
+  const select = el("expected");
+  if (!select.options.length) {
+    for (const name of data.expected_options) {
+      const option = add(select, "option", name === "none" ? "(not set)" : name);
+      option.value = name;
+    }
+  }
+  if (document.activeElement !== select) select.value = data.expected;
+}
+
 function update(data) {
   if (!snapshot) syncFields(data.settings);
+  syncExpected(data);
   snapshot = data;
   if (data.epoch !== epoch) {
     epoch = data.epoch;
@@ -59,17 +72,17 @@ function update(data) {
   const busy = capture && ["capturing", "running"].includes(capture.phase);
   const ok = connected && info.imu_ok;
   el("connection").textContent = connected
-    ? [data.port, (info.filter || "–").toUpperCase(), "firmware v" + info.app_version, info.n_classes + " klasser"].join(" · ")
-    : "UART afbrudt · " + data.port;
+    ? [data.port, (info.filter || "–").toUpperCase(), "firmware v" + info.app_version, info.n_classes + " classes"].join(" · ")
+    : "UART disconnected · " + data.port;
   el("connection").classList.toggle("online", connected);
-  const ready = ok ? "Klar" : connected ? "Afventer IMU" : "Afventer kort";
+  const ready = ok ? "Ready" : connected ? "Waiting for the IMU" : "Waiting for the board";
   el("phase").textContent = capture ? (phaseNames[capture.phase] || ready) : ready;
   const size = capture?.size || info.n_samples || 200;
   el("progress").max = size;
   el("progress").value = capture?.count || 0;
   el("progress-label").textContent = (capture?.count || 0) + " / " + size + " samples";
   el("capture-detail").textContent = capture
-    ? [triggers[capture.source], "Trigger #" + capture.trigger, "Vindue #" + capture.first + "–" + (capture.end - 1)].join(" · ")
+    ? [triggers[capture.source], "Trigger #" + capture.trigger, "Window #" + capture.first + "–" + (capture.end - 1)].join(" · ")
     : "";
   const error = data.error || capture?.error || "";
   el("error").hidden = !error;
@@ -78,11 +91,13 @@ function update(data) {
   el("apply").disabled = !ok || !!busy;
   el("gyro-settings").hidden = !hardware;
   el("gyro-settings").disabled = !ok || !hardware || !!busy;
+  el("expected").disabled = !connected;
+  el("log-detail").textContent = "Logging to " + data.log.path + " · " + data.log.entries + " captures";
   el("pre").max = size - 3;
   el("hint").textContent = !connected ? "" : info.sw1
-    ? hardware ? "SW1 høj · Hold IMU'en stille, og start så bevægelsen."
-      : "Sæt SW1 lav for at bruge Start på pc."
-    : "SW1 lav · Tryk Start på pc, og start derefter bevægelsen.";
+    ? hardware ? "SW1 high · Hold the IMU still, then start the movement."
+      : "Set SW1 low to use Start on PC."
+    : "SW1 low · Press Start on PC, then start the movement.";
   if (ok) {
     const mode = settings.model === "both" ? "CNN + SNN" : settings.model.toUpperCase();
     el("hint").textContent += " · " + mode;
@@ -97,11 +112,11 @@ function update(data) {
   const recent = rows.slice(-100);
   const seconds = (recent.at(-1)?.[1] - recent[0]?.[1]) / 1e6;
   const rate = seconds > 0 ? number.format((recent.length - 1) / seconds) + " Hz · " : "";
-  el("stream-detail").textContent = rate + "Tabte samples " + data.lost;
+  el("stream-detail").textContent = rate + "Lost samples " + data.lost;
   el("closed").disabled = !capture?.path?.closed;
   el("path-detail").textContent = capture?.path
-    ? (capture.path.corrected ? "Driftkorrigeret efter stilstand · cm" : "Foreløbigt estimat · cm") + " · Træk for at dreje"
-    : capture ? "Afventer sammenhængende målinger til banen." : "Afventer optagelse.";
+    ? (capture.path.corrected ? "Drift-corrected after rest · cm" : "Preliminary estimate · cm") + " · Drag to rotate"
+    : capture ? "Waiting for continuous samples for the path." : "Waiting for a capture.";
   draw();
 }
 
@@ -120,7 +135,7 @@ function updateResults(capture, classes) {
   const root = el("results");
   root.replaceChildren();
   const results = Object.entries(capture?.results || {});
-  if (!results.length) add(root, "p", "Afventer klassifikation.", "muted");
+  if (!results.length) add(root, "p", "Waiting for a classification.", "muted");
   for (const [model, result] of results) {
     const card = add(root, "article", "", "result");
     const title = model.toUpperCase() + " · ";
@@ -129,7 +144,7 @@ function updateResults(capture, classes) {
       continue;
     }
     add(card, "h3", title + (classes[result.class_id] ?? "#" + result.class_id), "prediction");
-    add(card, "p", "Logits (heltal)", "logit-label");
+    add(card, "p", "Logits (integer)", "logit-label");
     const max = Math.max(1, ...result.scores.map(Math.abs));
     result.scores.forEach((value, i) => {
       const line = add(card, "div", "", i === result.class_id ? "logit winner" : "logit");
@@ -141,7 +156,7 @@ function updateResults(capture, classes) {
       add(line, "strong", String(value));
     });
     const dfx = capture.dfx[model];
-    add(card, "p", "Inferens " + number.format(result.infer_us / 1000) + " ms"
+    add(card, "p", "Inference " + number.format(result.infer_us / 1000) + " ms"
       + (dfx === undefined ? "" : " · DFX " + number.format(dfx / 1000) + " ms"), "muted timings");
   }
 }
@@ -299,6 +314,7 @@ el("settings").addEventListener("submit", (event) => {
   const [high, low, pre] = fields.slice(1).map((id) => el(id).valueAsNumber);
   request("settings", { model: el("model").value, high, low, pre });
 });
+el("expected").addEventListener("change", () => request("expected", { expected: el("expected").value }));
 el("closed").addEventListener("change", drawPath);
 el("show-window").addEventListener("change", () => {
   signalRows = (el("show-window").checked && snapshot?.window_rows?.length) ? snapshot.window_rows : rows;

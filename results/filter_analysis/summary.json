@@ -1,0 +1,169 @@
+{
+  "generated_by": "filters/analyze_filters.py",
+  "fs_measured_hz": 98.94147727272728,
+  "fs_design_hz": 104.0,
+  "takes": {
+    "gesture": 320,
+    "idle": 110,
+    "splits": [
+      "train",
+      "val"
+    ]
+  },
+  "spectrum": {
+    "accel": {
+      "gesture_f95_hz": 10.048743785511364,
+      "gesture_f99_hz": 41.74093572443182,
+      "gesture_floor_psd": 7723.928589737331,
+      "idle_floor_psd": 90.24951043947374,
+      "idle_peak_hz": 7.729802911931819,
+      "gesture_to_idle_power_db_0p5_4hz": 31.272086954286053
+    },
+    "gyro": {
+      "gesture_f95_hz": 10.048743785511364,
+      "gesture_f99_hz": 17.00556640625,
+      "gesture_floor_psd": 1659.5044327491908,
+      "idle_floor_psd": 41.18818056120654,
+      "idle_peak_hz": 7.729802911931819,
+      "gesture_to_idle_power_db_0p5_4hz": 24.287853313064886
+    }
+  },
+  "cutoff": {
+    "fir": {
+      "design_fs_hz": 104.0,
+      "f3db_at_design_fs_hz": 8.017,
+      "f3db_at_measured_fs_hz": 7.627055993225525
+    },
+    "iir": {
+      "design_fs_hz": 104.0,
+      "f3db_at_design_fs_hz": 8.004,
+      "f3db_at_measured_fs_hz": 7.614688308566434
+    }
+  },
+  "noise_band_hz": [
+    10.05,
+    49.47
+  ],
+  "attenuation_db": {
+    "gesture_takes": {
+      "fir": {
+        "accel": -21.869652641139492,
+        "gyro": -18.24369824152534,
+        "sample_to_sample_std_ratio": {
+          "accel": 0.16042468970113852,
+          "gyro": 0.3518862861219073
+        }
+      },
+      "iir": {
+        "accel": -21.54452481417451,
+        "gyro": -17.954664618091943,
+        "sample_to_sample_std_ratio": {
+          "accel": 0.1616767299497086,
+          "gyro": 0.3561284547888122
+        }
+      }
+    },
+    "idle_takes": {
+      "fir": {
+        "accel": -24.470859565894205,
+        "gyro": -16.37764396720709,
+        "sample_to_sample_std_ratio": {
+          "accel": 0.13537903450327826,
+          "gyro": 0.3683135376579121
+        }
+      },
+      "iir": {
+        "accel": -23.91189113518379,
+        "gyro": -16.211074031483783,
+        "sample_to_sample_std_ratio": {
+          "accel": 0.13659332448840003,
+          "gyro": 0.37150654116361337
+        }
+      }
+    }
+  },
+  "in_band": {
+    "fir": {
+      "band_hz": [
+        0.5,
+        4.0
+      ],
+      "freqs_hz": [
+        0.773,
+        1.159,
+        1.546,
+        1.932,
+        2.319,
+        2.705,
+        3.092,
+        3.478,
+        3.865
+      ],
+      "gain_db_min": -0.24186208889879934,
+      "gain_db_max": 0.10938430346867825,
+      "group_delay_samples_measured": [
+        13.79,
+        14.25,
+        13.73,
+        14.72,
+        16.39,
+        14.79,
+        14.21,
+        15.34,
+        15.72
+      ],
+      "delay_band_hz": [
+        1.5,
+        4.0
+      ],
+      "group_delay_samples_measured_mean": 14.985672963744326,
+      "group_delay_ms_measured_mean": 151.45996781953298,
+      "group_delay_samples_design": {
+        "0.5Hz": 15.0,
+        "2Hz": 15.0,
+        "5Hz": 15.0
+      }
+    },
+    "iir": {
+      "band_hz": [
+        0.5,
+        4.0
+      ],
+      "freqs_hz": [
+        0.773,
+        1.159,
+        1.546,
+        1.932,
+        2.319,
+        2.705,
+        3.092,
+        3.478,
+        3.865
+      ],
+      "gain_db_min": -0.027434310895736926,
+      "gain_db_max": 0.09448249164221029,
+      "group_delay_samples_measured": [
+        4.93,
+        5.1,
+        4.94,
+        5.37,
+        6.06,
+        5.57,
+        5.49,
+        6.08,
+        6.32
+      ],
+      "delay_band_hz": [
+        1.5,
+        4.0
+      ],
+      "group_delay_samples_measured_mean": 5.690638786716646,
+      "group_delay_ms_measured_mean": 57.51519932364344,
+      "group_delay_samples_design": {
+        "0.5Hz": 5.31,
+        "2Hz": 5.462,
+        "5Hz": 6.765
+      }
+    }
+  }
+}

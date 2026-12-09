@@ -43,6 +43,8 @@ progress::-moz-progress-bar { background: var(--cyan); border-radius: 8px; }
 #gyro-settings { border: 0; margin: 0; padding: 0; min-width: 0; }
 #gyro-settings legend { color: var(--muted); font-size: .82rem; padding: 0; }
 #hint { margin-top: 8px; min-height: 1.5em; }
+label.expected { margin-top: 12px; }
+#log-detail { margin-top: 4px; font-size: .8rem; }
 label { display: block; font-size: .85rem; }
 select, input[type="number"], button {
   display: block; color: inherit; background: #111a2b; border: 1px solid #536781; border-radius: 6px;

@@ -30,7 +30,7 @@ set(USER_UNDEFINED_SYMBOLS
 # ps/bitstreams/fir with dfx_static_fir.xsa, ps/bitstreams/iir with dfx_static_iir.xsa
 set(USER_INCLUDE_DIRECTORIES
 ".."
-"../../ps/bitstreams/fir"
+"../../ps/bitstreams/iir"
 )
 
 #Add any source below, they will be added as Compile sources.

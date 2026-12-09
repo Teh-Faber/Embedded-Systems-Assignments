@@ -1,0 +1,5283 @@
+{
+  "summary": {
+    "windows": 290,
+    "repeat": 5,
+    "failed_runs": 0,
+    "agreement": 290,
+    "agreement_pct": 100.0,
+    "correct": 224,
+    "accuracy_pct": 77.24137931034483,
+    "confusion": [
+      [
+        60,
+        1,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        39,
+        0,
+        26,
+        0
+      ],
+      [
+        17,
+        1,
+        38,
+        9,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        57,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        30
+      ]
+    ],
+    "infer_us_mean": 3049.2393103448276,
+    "infer_us_std": 1541.8311780523932,
+    "infer_us_min": 34,
+    "infer_us_max": 5316,
+    "dfx_us": 42454,
+    "disagreeing_windows": [],
+    "spikes_mean": {
+      "input": 240.37586206896552,
+      "layer1": 754.9586206896552,
+      "layer2": 525.5655172413793,
+      "layer3": 112.56896551724138
+    },
+    "score_mismatch_windows": []
+  },
+  "windows": [
+    {
+      "index": 0,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 203,
+        "layer1": 659,
+        "layer2": 460,
+        "layer3": 119
+      }
+    },
+    {
+      "index": 1,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 208,
+        "layer1": 654,
+        "layer2": 453,
+        "layer3": 116
+      }
+    },
+    {
+      "index": 2,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 190,
+        "layer1": 635,
+        "layer2": 437,
+        "layer3": 109
+      }
+    },
+    {
+      "index": 3,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 177,
+        "layer1": 597,
+        "layer2": 400,
+        "layer3": 104
+      }
+    },
+    {
+      "index": 4,
+      "label": 0,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 157,
+        "layer1": 526,
+        "layer2": 357,
+        "layer3": 87
+      }
+    },
+    {
+      "index": 5,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 176,
+        "layer1": 518,
+        "layer2": 379,
+        "layer3": 91
+      }
+    },
+    {
+      "index": 6,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 175,
+        "layer1": 519,
+        "layer2": 390,
+        "layer3": 92
+      }
+    },
+    {
+      "index": 7,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 177,
+        "layer1": 544,
+        "layer2": 401,
+        "layer3": 91
+      }
+    },
+    {
+      "index": 8,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 170,
+        "layer1": 510,
+        "layer2": 364,
+        "layer3": 86
+      }
+    },
+    {
+      "index": 9,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 158,
+        "layer1": 494,
+        "layer2": 363,
+        "layer3": 85
+      }
+    },
+    {
+      "index": 10,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 199,
+        "layer1": 652,
+        "layer2": 499,
+        "layer3": 106
+      }
+    },
+    {
+      "index": 11,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 204,
+        "layer1": 668,
+        "layer2": 519,
+        "layer3": 104
+      }
+    },
+    {
+      "index": 12,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 204,
+        "layer1": 668,
+        "layer2": 524,
+        "layer3": 104
+      }
+    },
+    {
+      "index": 13,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 209,
+        "layer1": 683,
+        "layer2": 520,
+        "layer3": 103
+      }
+    },
+    {
+      "index": 14,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 207,
+        "layer1": 664,
+        "layer2": 528,
+        "layer3": 106
+      }
+    },
+    {
+      "index": 15,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 209,
+        "layer1": 683,
+        "layer2": 470,
+        "layer3": 102
+      }
+    },
+    {
+      "index": 16,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 201,
+        "layer1": 672,
+        "layer2": 451,
+        "layer3": 107
+      }
+    },
+    {
+      "index": 17,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 193,
+        "layer1": 655,
+        "layer2": 444,
+        "layer3": 107
+      }
+    },
+    {
+      "index": 18,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 155,
+        "layer1": 515,
+        "layer2": 354,
+        "layer3": 87
+      }
+    },
+    {
+      "index": 19,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 149,
+        "layer1": 478,
+        "layer2": 331,
+        "layer3": 80
+      }
+    },
+    {
+      "index": 20,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 196,
+        "layer1": 665,
+        "layer2": 480,
+        "layer3": 118
+      }
+    },
+    {
+      "index": 21,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 195,
+        "layer1": 653,
+        "layer2": 476,
+        "layer3": 109
+      }
+    },
+    {
+      "index": 22,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 199,
+        "layer1": 660,
+        "layer2": 474,
+        "layer3": 115
+      }
+    },
+    {
+      "index": 23,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 204,
+        "layer1": 687,
+        "layer2": 485,
+        "layer3": 123
+      }
+    },
+    {
+      "index": 24,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 173,
+        "layer1": 605,
+        "layer2": 416,
+        "layer3": 110
+      }
+    },
+    {
+      "index": 25,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 200,
+        "layer1": 671,
+        "layer2": 470,
+        "layer3": 99
+      }
+    },
+    {
+      "index": 26,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 197,
+        "layer1": 645,
+        "layer2": 472,
+        "layer3": 103
+      }
+    },
+    {
+      "index": 27,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 194,
+        "layer1": 646,
+        "layer2": 458,
+        "layer3": 107
+      }
+    },
+    {
+      "index": 28,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 165,
+        "layer1": 576,
+        "layer2": 420,
+        "layer3": 88
+      }
+    },
+    {
+      "index": 29,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 147,
+        "layer1": 485,
+        "layer2": 337,
+        "layer3": 76
+      }
+    },
+    {
+      "index": 30,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 230,
+        "layer1": 775,
+        "layer2": 531,
+        "layer3": 126
+      }
+    },
+    {
+      "index": 31,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 228,
+        "layer1": 779,
+        "layer2": 546,
+        "layer3": 123
+      }
+    },
+    {
+      "index": 32,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 227,
+        "layer1": 763,
+        "layer2": 527,
+        "layer3": 121
+      }
+    },
+    {
+      "index": 33,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 224,
+        "layer1": 769,
+        "layer2": 527,
+        "layer3": 118
+      }
+    },
+    {
+      "index": 34,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 214,
+        "layer1": 748,
+        "layer2": 514,
+        "layer3": 108
+      }
+    },
+    {
+      "index": 35,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 233,
+        "layer1": 831,
+        "layer2": 590,
+        "layer3": 120
+      }
+    },
+    {
+      "index": 36,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 239,
+        "layer1": 837,
+        "layer2": 605,
+        "layer3": 136
+      }
+    },
+    {
+      "index": 37,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 236,
+        "layer1": 833,
+        "layer2": 594,
+        "layer3": 135
+      }
+    },
+    {
+      "index": 38,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 242,
+        "layer1": 861,
+        "layer2": 612,
+        "layer3": 123
+      }
+    },
+    {
+      "index": 39,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 222,
+        "layer1": 785,
+        "layer2": 572,
+        "layer3": 124
+      }
+    },
+    {
+      "index": 40,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 191,
+        "layer1": 640,
+        "layer2": 436,
+        "layer3": 100
+      }
+    },
+    {
+      "index": 41,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 198,
+        "layer1": 662,
+        "layer2": 461,
+        "layer3": 101
+      }
+    },
+    {
+      "index": 42,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 193,
+        "layer1": 646,
+        "layer2": 474,
+        "layer3": 108
+      }
+    },
+    {
+      "index": 43,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 182,
+        "layer1": 601,
+        "layer2": 440,
+        "layer3": 94
+      }
+    },
+    {
+      "index": 44,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 160,
+        "layer1": 525,
+        "layer2": 387,
+        "layer3": 87
+      }
+    },
+    {
+      "index": 45,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 235,
+        "layer1": 762,
+        "layer2": 566,
+        "layer3": 127
+      }
+    },
+    {
+      "index": 46,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 235,
+        "layer1": 769,
+        "layer2": 555,
+        "layer3": 117
+      }
+    },
+    {
+      "index": 47,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 229,
+        "layer1": 763,
+        "layer2": 553,
+        "layer3": 121
+      }
+    },
+    {
+      "index": 48,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 236,
+        "layer1": 767,
+        "layer2": 572,
+        "layer3": 112
+      }
+    },
+    {
+      "index": 49,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 222,
+        "layer1": 734,
+        "layer2": 528,
+        "layer3": 124
+      }
+    },
+    {
+      "index": 50,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 218,
+        "layer1": 747,
+        "layer2": 519,
+        "layer3": 116
+      }
+    },
+    {
+      "index": 51,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 217,
+        "layer1": 738,
+        "layer2": 486,
+        "layer3": 109
+      }
+    },
+    {
+      "index": 52,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 215,
+        "layer1": 727,
+        "layer2": 506,
+        "layer3": 120
+      }
+    },
+    {
+      "index": 53,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 215,
+        "layer1": 734,
+        "layer2": 510,
+        "layer3": 100
+      }
+    },
+    {
+      "index": 54,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 213,
+        "layer1": 733,
+        "layer2": 506,
+        "layer3": 113
+      }
+    },
+    {
+      "index": 55,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 197,
+        "layer1": 720,
+        "layer2": 491,
+        "layer3": 109
+      }
+    },
+    {
+      "index": 56,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 197,
+        "layer1": 692,
+        "layer2": 483,
+        "layer3": 109
+      }
+    },
+    {
+      "index": 57,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 199,
+        "layer1": 698,
+        "layer2": 460,
+        "layer3": 112
+      }
+    },
+    {
+      "index": 58,
+      "label": 0,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 180,
+        "layer1": 655,
+        "layer2": 445,
+        "layer3": 94
+      }
+    },
+    {
+      "index": 59,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 169,
+        "layer1": 587,
+        "layer2": 397,
+        "layer3": 108
+      }
+    },
+    {
+      "index": 60,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 220,
+        "layer1": 750,
+        "layer2": 533,
+        "layer3": 104
+      }
+    },
+    {
+      "index": 61,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 223,
+        "layer1": 774,
+        "layer2": 535,
+        "layer3": 110
+      }
+    },
+    {
+      "index": 62,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 221,
+        "layer1": 757,
+        "layer2": 553,
+        "layer3": 113
+      }
+    },
+    {
+      "index": 63,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 217,
+        "layer1": 740,
+        "layer2": 532,
+        "layer3": 107
+      }
+    },
+    {
+      "index": 64,
+      "label": 0,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 216,
+        "layer1": 719,
+        "layer2": 505,
+        "layer3": 114
+      }
+    },
+    {
+      "index": 65,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 66,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 67,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 68,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 69,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 70,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 71,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 72,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 73,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 74,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 75,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 76,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 77,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 78,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 79,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 80,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 81,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 82,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 83,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 84,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 85,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 86,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 87,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 88,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 89,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 90,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 91,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 92,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 93,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 94,
+      "label": 4,
+      "python": 4,
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "spikes": {
+        "input": 0,
+        "layer1": 0,
+        "layer2": 0,
+        "layer3": 0
+      }
+    },
+    {
+      "index": 95,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 257,
+        "layer1": 801,
+        "layer2": 613,
+        "layer3": 154
+      }
+    },
+    {
+      "index": 96,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 259,
+        "layer1": 827,
+        "layer2": 630,
+        "layer3": 150
+      }
+    },
+    {
+      "index": 97,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 264,
+        "layer1": 827,
+        "layer2": 626,
+        "layer3": 150
+      }
+    },
+    {
+      "index": 98,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 253,
+        "layer1": 798,
+        "layer2": 589,
+        "layer3": 151
+      }
+    },
+    {
+      "index": 99,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 244,
+        "layer1": 736,
+        "layer2": 557,
+        "layer3": 140
+      }
+    },
+    {
+      "index": 100,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 339,
+        "layer1": 1123,
+        "layer2": 766,
+        "layer3": 165
+      }
+    },
+    {
+      "index": 101,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 331,
+        "layer1": 1090,
+        "layer2": 758,
+        "layer3": 167
+      }
+    },
+    {
+      "index": 102,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 344,
+        "layer1": 1151,
+        "layer2": 804,
+        "layer3": 170
+      }
+    },
+    {
+      "index": 103,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 342,
+        "layer1": 1140,
+        "layer2": 794,
+        "layer3": 167
+      }
+    },
+    {
+      "index": 104,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 309,
+        "layer1": 1035,
+        "layer2": 721,
+        "layer3": 177
+      }
+    },
+    {
+      "index": 105,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 345,
+        "layer1": 1170,
+        "layer2": 806,
+        "layer3": 165
+      }
+    },
+    {
+      "index": 106,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 354,
+        "layer1": 1218,
+        "layer2": 841,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 107,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 354,
+        "layer1": 1201,
+        "layer2": 843,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 108,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 341,
+        "layer1": 1190,
+        "layer2": 827,
+        "layer3": 173
+      }
+    },
+    {
+      "index": 109,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 348,
+        "layer1": 1211,
+        "layer2": 855,
+        "layer3": 177
+      }
+    },
+    {
+      "index": 110,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 434,
+        "layer1": 1333,
+        "layer2": 908,
+        "layer3": 192
+      }
+    },
+    {
+      "index": 111,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 433,
+        "layer1": 1327,
+        "layer2": 887,
+        "layer3": 196
+      }
+    },
+    {
+      "index": 112,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 439,
+        "layer1": 1329,
+        "layer2": 904,
+        "layer3": 187
+      }
+    },
+    {
+      "index": 113,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 429,
+        "layer1": 1306,
+        "layer2": 895,
+        "layer3": 196
+      }
+    },
+    {
+      "index": 114,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 447,
+        "layer1": 1361,
+        "layer2": 923,
+        "layer3": 200
+      }
+    },
+    {
+      "index": 115,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 443,
+        "layer1": 1383,
+        "layer2": 968,
+        "layer3": 195
+      }
+    },
+    {
+      "index": 116,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 454,
+        "layer1": 1431,
+        "layer2": 1017,
+        "layer3": 218
+      }
+    },
+    {
+      "index": 117,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 456,
+        "layer1": 1421,
+        "layer2": 964,
+        "layer3": 200
+      }
+    },
+    {
+      "index": 118,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 452,
+        "layer1": 1373,
+        "layer2": 965,
+        "layer3": 204
+      }
+    },
+    {
+      "index": 119,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 435,
+        "layer1": 1356,
+        "layer2": 936,
+        "layer3": 208
+      }
+    },
+    {
+      "index": 120,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 513,
+        "layer1": 1545,
+        "layer2": 1021,
+        "layer3": 225
+      }
+    },
+    {
+      "index": 121,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 519,
+        "layer1": 1559,
+        "layer2": 1043,
+        "layer3": 213
+      }
+    },
+    {
+      "index": 122,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 513,
+        "layer1": 1552,
+        "layer2": 1019,
+        "layer3": 220
+      }
+    },
+    {
+      "index": 123,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 519,
+        "layer1": 1566,
+        "layer2": 1028,
+        "layer3": 230
+      }
+    },
+    {
+      "index": 124,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 515,
+        "layer1": 1533,
+        "layer2": 1021,
+        "layer3": 228
+      }
+    },
+    {
+      "index": 125,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 463,
+        "layer1": 1403,
+        "layer2": 951,
+        "layer3": 208
+      }
+    },
+    {
+      "index": 126,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 461,
+        "layer1": 1386,
+        "layer2": 926,
+        "layer3": 207
+      }
+    },
+    {
+      "index": 127,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 454,
+        "layer1": 1375,
+        "layer2": 938,
+        "layer3": 221
+      }
+    },
+    {
+      "index": 128,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 438,
+        "layer1": 1310,
+        "layer2": 891,
+        "layer3": 210
+      }
+    },
+    {
+      "index": 129,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 419,
+        "layer1": 1267,
+        "layer2": 845,
+        "layer3": 187
+      }
+    },
+    {
+      "index": 130,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 397,
+        "layer1": 1257,
+        "layer2": 885,
+        "layer3": 194
+      }
+    },
+    {
+      "index": 131,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 398,
+        "layer1": 1259,
+        "layer2": 899,
+        "layer3": 183
+      }
+    },
+    {
+      "index": 132,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 404,
+        "layer1": 1304,
+        "layer2": 934,
+        "layer3": 192
+      }
+    },
+    {
+      "index": 133,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 406,
+        "layer1": 1361,
+        "layer2": 958,
+        "layer3": 185
+      }
+    },
+    {
+      "index": 134,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 427,
+        "layer1": 1357,
+        "layer2": 1007,
+        "layer3": 206
+      }
+    },
+    {
+      "index": 135,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 375,
+        "layer1": 1243,
+        "layer2": 856,
+        "layer3": 178
+      }
+    },
+    {
+      "index": 136,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 389,
+        "layer1": 1260,
+        "layer2": 883,
+        "layer3": 190
+      }
+    },
+    {
+      "index": 137,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 389,
+        "layer1": 1262,
+        "layer2": 873,
+        "layer3": 188
+      }
+    },
+    {
+      "index": 138,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 376,
+        "layer1": 1239,
+        "layer2": 860,
+        "layer3": 177
+      }
+    },
+    {
+      "index": 139,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 379,
+        "layer1": 1274,
+        "layer2": 901,
+        "layer3": 185
+      }
+    },
+    {
+      "index": 140,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 379,
+        "layer1": 1231,
+        "layer2": 850,
+        "layer3": 188
+      }
+    },
+    {
+      "index": 141,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 383,
+        "layer1": 1249,
+        "layer2": 882,
+        "layer3": 185
+      }
+    },
+    {
+      "index": 142,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 388,
+        "layer1": 1274,
+        "layer2": 901,
+        "layer3": 195
+      }
+    },
+    {
+      "index": 143,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 385,
+        "layer1": 1251,
+        "layer2": 856,
+        "layer3": 181
+      }
+    },
+    {
+      "index": 144,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 375,
+        "layer1": 1222,
+        "layer2": 834,
+        "layer3": 177
+      }
+    },
+    {
+      "index": 145,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 412,
+        "layer1": 1291,
+        "layer2": 872,
+        "layer3": 171
+      }
+    },
+    {
+      "index": 146,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 406,
+        "layer1": 1287,
+        "layer2": 847,
+        "layer3": 164
+      }
+    },
+    {
+      "index": 147,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 418,
+        "layer1": 1321,
+        "layer2": 890,
+        "layer3": 183
+      }
+    },
+    {
+      "index": 148,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 413,
+        "layer1": 1306,
+        "layer2": 883,
+        "layer3": 175
+      }
+    },
+    {
+      "index": 149,
+      "label": 1,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 399,
+        "layer1": 1268,
+        "layer2": 861,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 150,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 370,
+        "layer1": 1172,
+        "layer2": 813,
+        "layer3": 166
+      }
+    },
+    {
+      "index": 151,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 389,
+        "layer1": 1223,
+        "layer2": 875,
+        "layer3": 177
+      }
+    },
+    {
+      "index": 152,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 390,
+        "layer1": 1224,
+        "layer2": 881,
+        "layer3": 183
+      }
+    },
+    {
+      "index": 153,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 381,
+        "layer1": 1187,
+        "layer2": 858,
+        "layer3": 168
+      }
+    },
+    {
+      "index": 154,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 370,
+        "layer1": 1131,
+        "layer2": 787,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 155,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 368,
+        "layer1": 1100,
+        "layer2": 780,
+        "layer3": 158
+      }
+    },
+    {
+      "index": 156,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 380,
+        "layer1": 1184,
+        "layer2": 825,
+        "layer3": 163
+      }
+    },
+    {
+      "index": 157,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 378,
+        "layer1": 1166,
+        "layer2": 837,
+        "layer3": 176
+      }
+    },
+    {
+      "index": 158,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 365,
+        "layer1": 1116,
+        "layer2": 796,
+        "layer3": 165
+      }
+    },
+    {
+      "index": 159,
+      "label": 1,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 362,
+        "layer1": 1108,
+        "layer2": 794,
+        "layer3": 159
+      }
+    },
+    {
+      "index": 160,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 227,
+        "layer1": 770,
+        "layer2": 591,
+        "layer3": 98
+      }
+    },
+    {
+      "index": 161,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 233,
+        "layer1": 759,
+        "layer2": 571,
+        "layer3": 105
+      }
+    },
+    {
+      "index": 162,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 227,
+        "layer1": 751,
+        "layer2": 559,
+        "layer3": 114
+      }
+    },
+    {
+      "index": 163,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 230,
+        "layer1": 760,
+        "layer2": 575,
+        "layer3": 108
+      }
+    },
+    {
+      "index": 164,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 217,
+        "layer1": 759,
+        "layer2": 586,
+        "layer3": 125
+      }
+    },
+    {
+      "index": 165,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 75,
+        "layer1": 209,
+        "layer2": 145,
+        "layer3": 33
+      }
+    },
+    {
+      "index": 166,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 71,
+        "layer1": 208,
+        "layer2": 155,
+        "layer3": 30
+      }
+    },
+    {
+      "index": 167,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 80,
+        "layer1": 211,
+        "layer2": 152,
+        "layer3": 32
+      }
+    },
+    {
+      "index": 168,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 70,
+        "layer1": 204,
+        "layer2": 145,
+        "layer3": 26
+      }
+    },
+    {
+      "index": 169,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 70,
+        "layer1": 194,
+        "layer2": 134,
+        "layer3": 31
+      }
+    },
+    {
+      "index": 170,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 101,
+        "layer1": 332,
+        "layer2": 255,
+        "layer3": 47
+      }
+    },
+    {
+      "index": 171,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 98,
+        "layer1": 315,
+        "layer2": 242,
+        "layer3": 40
+      }
+    },
+    {
+      "index": 172,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 97,
+        "layer1": 316,
+        "layer2": 255,
+        "layer3": 44
+      }
+    },
+    {
+      "index": 173,
+      "label": 2,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 98,
+        "layer1": 300,
+        "layer2": 227,
+        "layer3": 44
+      }
+    },
+    {
+      "index": 174,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 81,
+        "layer1": 275,
+        "layer2": 212,
+        "layer3": 35
+      }
+    },
+    {
+      "index": 175,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 88,
+        "layer1": 274,
+        "layer2": 229,
+        "layer3": 43
+      }
+    },
+    {
+      "index": 176,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 81,
+        "layer1": 252,
+        "layer2": 217,
+        "layer3": 41
+      }
+    },
+    {
+      "index": 177,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 80,
+        "layer1": 243,
+        "layer2": 203,
+        "layer3": 39
+      }
+    },
+    {
+      "index": 178,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 87,
+        "layer1": 264,
+        "layer2": 219,
+        "layer3": 39
+      }
+    },
+    {
+      "index": 179,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 68,
+        "layer1": 196,
+        "layer2": 154,
+        "layer3": 32
+      }
+    },
+    {
+      "index": 180,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 62,
+        "layer1": 184,
+        "layer2": 135,
+        "layer3": 30
+      }
+    },
+    {
+      "index": 181,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 63,
+        "layer1": 175,
+        "layer2": 129,
+        "layer3": 22
+      }
+    },
+    {
+      "index": 182,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 64,
+        "layer1": 190,
+        "layer2": 132,
+        "layer3": 30
+      }
+    },
+    {
+      "index": 183,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 65,
+        "layer1": 191,
+        "layer2": 133,
+        "layer3": 30
+      }
+    },
+    {
+      "index": 184,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 56,
+        "layer1": 164,
+        "layer2": 126,
+        "layer3": 23
+      }
+    },
+    {
+      "index": 185,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 132,
+        "layer1": 447,
+        "layer2": 324,
+        "layer3": 56
+      }
+    },
+    {
+      "index": 186,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 119,
+        "layer1": 409,
+        "layer2": 304,
+        "layer3": 48
+      }
+    },
+    {
+      "index": 187,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 110,
+        "layer1": 377,
+        "layer2": 277,
+        "layer3": 48
+      }
+    },
+    {
+      "index": 188,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 107,
+        "layer1": 363,
+        "layer2": 268,
+        "layer3": 48
+      }
+    },
+    {
+      "index": 189,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 102,
+        "layer1": 351,
+        "layer2": 248,
+        "layer3": 47
+      }
+    },
+    {
+      "index": 190,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 103,
+        "layer1": 279,
+        "layer2": 219,
+        "layer3": 45
+      }
+    },
+    {
+      "index": 191,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 93,
+        "layer1": 268,
+        "layer2": 210,
+        "layer3": 38
+      }
+    },
+    {
+      "index": 192,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 101,
+        "layer1": 285,
+        "layer2": 211,
+        "layer3": 46
+      }
+    },
+    {
+      "index": 193,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 97,
+        "layer1": 275,
+        "layer2": 200,
+        "layer3": 41
+      }
+    },
+    {
+      "index": 194,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 91,
+        "layer1": 259,
+        "layer2": 179,
+        "layer3": 38
+      }
+    },
+    {
+      "index": 195,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 117,
+        "layer1": 354,
+        "layer2": 239,
+        "layer3": 51
+      }
+    },
+    {
+      "index": 196,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 115,
+        "layer1": 351,
+        "layer2": 238,
+        "layer3": 48
+      }
+    },
+    {
+      "index": 197,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 120,
+        "layer1": 382,
+        "layer2": 281,
+        "layer3": 59
+      }
+    },
+    {
+      "index": 198,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 114,
+        "layer1": 367,
+        "layer2": 259,
+        "layer3": 50
+      }
+    },
+    {
+      "index": 199,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 110,
+        "layer1": 347,
+        "layer2": 233,
+        "layer3": 50
+      }
+    },
+    {
+      "index": 200,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 90,
+        "layer1": 306,
+        "layer2": 224,
+        "layer3": 51
+      }
+    },
+    {
+      "index": 201,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 90,
+        "layer1": 301,
+        "layer2": 217,
+        "layer3": 46
+      }
+    },
+    {
+      "index": 202,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 87,
+        "layer1": 297,
+        "layer2": 217,
+        "layer3": 40
+      }
+    },
+    {
+      "index": 203,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 88,
+        "layer1": 300,
+        "layer2": 205,
+        "layer3": 39
+      }
+    },
+    {
+      "index": 204,
+      "label": 2,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 85,
+        "layer1": 291,
+        "layer2": 212,
+        "layer3": 40
+      }
+    },
+    {
+      "index": 205,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 100,
+        "layer1": 289,
+        "layer2": 228,
+        "layer3": 47
+      }
+    },
+    {
+      "index": 206,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 99,
+        "layer1": 285,
+        "layer2": 228,
+        "layer3": 38
+      }
+    },
+    {
+      "index": 207,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 95,
+        "layer1": 293,
+        "layer2": 222,
+        "layer3": 46
+      }
+    },
+    {
+      "index": 208,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 93,
+        "layer1": 275,
+        "layer2": 204,
+        "layer3": 46
+      }
+    },
+    {
+      "index": 209,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 78,
+        "layer1": 251,
+        "layer2": 182,
+        "layer3": 32
+      }
+    },
+    {
+      "index": 210,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 85,
+        "layer1": 240,
+        "layer2": 194,
+        "layer3": 48
+      }
+    },
+    {
+      "index": 211,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 83,
+        "layer1": 235,
+        "layer2": 189,
+        "layer3": 47
+      }
+    },
+    {
+      "index": 212,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 89,
+        "layer1": 253,
+        "layer2": 192,
+        "layer3": 51
+      }
+    },
+    {
+      "index": 213,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 88,
+        "layer1": 239,
+        "layer2": 179,
+        "layer3": 47
+      }
+    },
+    {
+      "index": 214,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 75,
+        "layer1": 205,
+        "layer2": 164,
+        "layer3": 31
+      }
+    },
+    {
+      "index": 215,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 132,
+        "layer1": 436,
+        "layer2": 353,
+        "layer3": 84
+      }
+    },
+    {
+      "index": 216,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 132,
+        "layer1": 433,
+        "layer2": 348,
+        "layer3": 75
+      }
+    },
+    {
+      "index": 217,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 130,
+        "layer1": 439,
+        "layer2": 355,
+        "layer3": 85
+      }
+    },
+    {
+      "index": 218,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 128,
+        "layer1": 434,
+        "layer2": 333,
+        "layer3": 80
+      }
+    },
+    {
+      "index": 219,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 120,
+        "layer1": 404,
+        "layer2": 314,
+        "layer3": 72
+      }
+    },
+    {
+      "index": 220,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 101,
+        "layer1": 267,
+        "layer2": 200,
+        "layer3": 45
+      }
+    },
+    {
+      "index": 221,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 97,
+        "layer1": 262,
+        "layer2": 191,
+        "layer3": 39
+      }
+    },
+    {
+      "index": 222,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 107,
+        "layer1": 270,
+        "layer2": 203,
+        "layer3": 43
+      }
+    },
+    {
+      "index": 223,
+      "label": 2,
+      "python": 2,
+      "board": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "spikes": {
+        "input": 106,
+        "layer1": 268,
+        "layer2": 201,
+        "layer3": 48
+      }
+    },
+    {
+      "index": 224,
+      "label": 2,
+      "python": 0,
+      "board": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spikes": {
+        "input": 91,
+        "layer1": 234,
+        "layer2": 179,
+        "layer3": 40
+      }
+    },
+    {
+      "index": 225,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 382,
+        "layer1": 1112,
+        "layer2": 787,
+        "layer3": 165
+      }
+    },
+    {
+      "index": 226,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 388,
+        "layer1": 1107,
+        "layer2": 759,
+        "layer3": 163
+      }
+    },
+    {
+      "index": 227,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 380,
+        "layer1": 1116,
+        "layer2": 780,
+        "layer3": 160
+      }
+    },
+    {
+      "index": 228,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 380,
+        "layer1": 1115,
+        "layer2": 782,
+        "layer3": 161
+      }
+    },
+    {
+      "index": 229,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 375,
+        "layer1": 1118,
+        "layer2": 792,
+        "layer3": 162
+      }
+    },
+    {
+      "index": 230,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 400,
+        "layer1": 1228,
+        "layer2": 847,
+        "layer3": 175
+      }
+    },
+    {
+      "index": 231,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 389,
+        "layer1": 1232,
+        "layer2": 826,
+        "layer3": 165
+      }
+    },
+    {
+      "index": 232,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 399,
+        "layer1": 1241,
+        "layer2": 839,
+        "layer3": 166
+      }
+    },
+    {
+      "index": 233,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 396,
+        "layer1": 1202,
+        "layer2": 844,
+        "layer3": 176
+      }
+    },
+    {
+      "index": 234,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 373,
+        "layer1": 1171,
+        "layer2": 803,
+        "layer3": 159
+      }
+    },
+    {
+      "index": 235,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 454,
+        "layer1": 1322,
+        "layer2": 875,
+        "layer3": 189
+      }
+    },
+    {
+      "index": 236,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 450,
+        "layer1": 1308,
+        "layer2": 901,
+        "layer3": 188
+      }
+    },
+    {
+      "index": 237,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 452,
+        "layer1": 1313,
+        "layer2": 879,
+        "layer3": 185
+      }
+    },
+    {
+      "index": 238,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 446,
+        "layer1": 1313,
+        "layer2": 890,
+        "layer3": 195
+      }
+    },
+    {
+      "index": 239,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 425,
+        "layer1": 1235,
+        "layer2": 806,
+        "layer3": 167
+      }
+    },
+    {
+      "index": 240,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 415,
+        "layer1": 1222,
+        "layer2": 858,
+        "layer3": 182
+      }
+    },
+    {
+      "index": 241,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 415,
+        "layer1": 1226,
+        "layer2": 852,
+        "layer3": 181
+      }
+    },
+    {
+      "index": 242,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 412,
+        "layer1": 1214,
+        "layer2": 826,
+        "layer3": 188
+      }
+    },
+    {
+      "index": 243,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 406,
+        "layer1": 1189,
+        "layer2": 812,
+        "layer3": 174
+      }
+    },
+    {
+      "index": 244,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 407,
+        "layer1": 1184,
+        "layer2": 800,
+        "layer3": 170
+      }
+    },
+    {
+      "index": 245,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 401,
+        "layer1": 1162,
+        "layer2": 759,
+        "layer3": 166
+      }
+    },
+    {
+      "index": 246,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 401,
+        "layer1": 1149,
+        "layer2": 767,
+        "layer3": 158
+      }
+    },
+    {
+      "index": 247,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 397,
+        "layer1": 1140,
+        "layer2": 753,
+        "layer3": 171
+      }
+    },
+    {
+      "index": 248,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 396,
+        "layer1": 1154,
+        "layer2": 755,
+        "layer3": 163
+      }
+    },
+    {
+      "index": 249,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 382,
+        "layer1": 1113,
+        "layer2": 724,
+        "layer3": 159
+      }
+    },
+    {
+      "index": 250,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 357,
+        "layer1": 1099,
+        "layer2": 756,
+        "layer3": 146
+      }
+    },
+    {
+      "index": 251,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 356,
+        "layer1": 1100,
+        "layer2": 747,
+        "layer3": 151
+      }
+    },
+    {
+      "index": 252,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 352,
+        "layer1": 1088,
+        "layer2": 750,
+        "layer3": 153
+      }
+    },
+    {
+      "index": 253,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 349,
+        "layer1": 1077,
+        "layer2": 709,
+        "layer3": 141
+      }
+    },
+    {
+      "index": 254,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 345,
+        "layer1": 1068,
+        "layer2": 718,
+        "layer3": 161
+      }
+    },
+    {
+      "index": 255,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 331,
+        "layer1": 1034,
+        "layer2": 696,
+        "layer3": 156
+      }
+    },
+    {
+      "index": 256,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 328,
+        "layer1": 1029,
+        "layer2": 708,
+        "layer3": 154
+      }
+    },
+    {
+      "index": 257,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 320,
+        "layer1": 1004,
+        "layer2": 670,
+        "layer3": 152
+      }
+    },
+    {
+      "index": 258,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 323,
+        "layer1": 1010,
+        "layer2": 690,
+        "layer3": 143
+      }
+    },
+    {
+      "index": 259,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 314,
+        "layer1": 995,
+        "layer2": 665,
+        "layer3": 145
+      }
+    },
+    {
+      "index": 260,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 369,
+        "layer1": 1153,
+        "layer2": 777,
+        "layer3": 166
+      }
+    },
+    {
+      "index": 261,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 369,
+        "layer1": 1152,
+        "layer2": 764,
+        "layer3": 167
+      }
+    },
+    {
+      "index": 262,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 365,
+        "layer1": 1144,
+        "layer2": 761,
+        "layer3": 163
+      }
+    },
+    {
+      "index": 263,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 368,
+        "layer1": 1151,
+        "layer2": 777,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 264,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 347,
+        "layer1": 1109,
+        "layer2": 751,
+        "layer3": 167
+      }
+    },
+    {
+      "index": 265,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 393,
+        "layer1": 1160,
+        "layer2": 765,
+        "layer3": 156
+      }
+    },
+    {
+      "index": 266,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 388,
+        "layer1": 1141,
+        "layer2": 769,
+        "layer3": 165
+      }
+    },
+    {
+      "index": 267,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 389,
+        "layer1": 1148,
+        "layer2": 762,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 268,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 389,
+        "layer1": 1148,
+        "layer2": 771,
+        "layer3": 171
+      }
+    },
+    {
+      "index": 269,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 393,
+        "layer1": 1160,
+        "layer2": 775,
+        "layer3": 177
+      }
+    },
+    {
+      "index": 270,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 360,
+        "layer1": 1099,
+        "layer2": 704,
+        "layer3": 152
+      }
+    },
+    {
+      "index": 271,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 351,
+        "layer1": 1066,
+        "layer2": 691,
+        "layer3": 147
+      }
+    },
+    {
+      "index": 272,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 353,
+        "layer1": 1089,
+        "layer2": 703,
+        "layer3": 153
+      }
+    },
+    {
+      "index": 273,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 346,
+        "layer1": 1063,
+        "layer2": 683,
+        "layer3": 144
+      }
+    },
+    {
+      "index": 274,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 350,
+        "layer1": 1091,
+        "layer2": 700,
+        "layer3": 155
+      }
+    },
+    {
+      "index": 275,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 356,
+        "layer1": 1056,
+        "layer2": 740,
+        "layer3": 159
+      }
+    },
+    {
+      "index": 276,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 354,
+        "layer1": 1062,
+        "layer2": 755,
+        "layer3": 151
+      }
+    },
+    {
+      "index": 277,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 354,
+        "layer1": 1055,
+        "layer2": 729,
+        "layer3": 158
+      }
+    },
+    {
+      "index": 278,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 352,
+        "layer1": 1060,
+        "layer2": 760,
+        "layer3": 169
+      }
+    },
+    {
+      "index": 279,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 352,
+        "layer1": 1054,
+        "layer2": 730,
+        "layer3": 150
+      }
+    },
+    {
+      "index": 280,
+      "label": 3,
+      "python": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "spikes": {
+        "input": 341,
+        "layer1": 1039,
+        "layer2": 702,
+        "layer3": 157
+      }
+    },
+    {
+      "index": 281,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 338,
+        "layer1": 1027,
+        "layer2": 702,
+        "layer3": 146
+      }
+    },
+    {
+      "index": 282,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 346,
+        "layer1": 1035,
+        "layer2": 704,
+        "layer3": 141
+      }
+    },
+    {
+      "index": 283,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 340,
+        "layer1": 1055,
+        "layer2": 717,
+        "layer3": 141
+      }
+    },
+    {
+      "index": 284,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 338,
+        "layer1": 992,
+        "layer2": 654,
+        "layer3": 143
+      }
+    },
+    {
+      "index": 285,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 353,
+        "layer1": 1116,
+        "layer2": 720,
+        "layer3": 155
+      }
+    },
+    {
+      "index": 286,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 345,
+        "layer1": 1080,
+        "layer2": 697,
+        "layer3": 146
+      }
+    },
+    {
+      "index": 287,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 359,
+        "layer1": 1079,
+        "layer2": 679,
+        "layer3": 159
+      }
+    },
+    {
+      "index": 288,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 357,
+        "layer1": 1093,
+        "layer2": 711,
+        "layer3": 158
+      }
+    },
+    {
+      "index": 289,
+      "label": 3,
+      "python": 3,
+      "board": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "spikes": {
+        "input": 354,
+        "layer1": 1085,
+        "layer2": 690,
+        "layer3": 151
+      }
+    }
+  ]
+}

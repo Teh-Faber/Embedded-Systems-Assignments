@@ -1,0 +1,185 @@
+{
+  "captures": 63,
+  "errors": {},
+  "filters": {
+    "iir": 63
+  },
+  "sources": {
+    "pc": 6,
+    "gyro": 57
+  },
+  "sample_rate_hz": {
+    "n": 63,
+    "mean": 98.94083362338597,
+    "std": 0.0026821774660629894,
+    "min": 98.9380254592572,
+    "max": 98.94588852017085
+  },
+  "samples_lost_during_session": 0,
+  "predictions_per_minute": 10.141661300708305,
+  "shortest_gap_between_predictions_s": 2.385,
+  "models": {
+    "cnn": {
+      "confusion": {
+        "circle": {
+          "circle": 5
+        },
+        "square": {
+          "square": 8,
+          "stroke": 1
+        },
+        "stroke": {
+          "stroke": 5
+        },
+        "triangle": {
+          "triangle": 6
+        },
+        "idle": {
+          "idle": 5,
+          "stroke": 1
+        }
+      },
+      "accuracy_on_known_classes": 0.9354838709677419,
+      "idle_false_detections": 1,
+      "idle_captures": 6,
+      "gestures_missed_as_idle": 0,
+      "gesture_captures": 25,
+      "incomplete": {},
+      "unknown": {},
+      "timing": {
+        "window_ms": {
+          "n": 63,
+          "mean": 2516.6555714285714,
+          "std": 0.0682230011079538,
+          "min": 2516.527,
+          "max": 2516.727
+        },
+        "prep_ms": {
+          "n": 63,
+          "mean": 0.0014761904761904762,
+          "std": 0.001479506705684668,
+          "min": 0.001,
+          "max": 0.006
+        },
+        "inference_ms": {
+          "n": 63,
+          "mean": 0.109,
+          "std": 0.0,
+          "min": 0.109,
+          "max": 0.109
+        },
+        "dfx_ms": {
+          "n": 32,
+          "mean": 42.45409375,
+          "std": 0.0005303300858899308,
+          "min": 42.454,
+          "max": 42.457
+        },
+        "end_to_end_ms": {
+          "n": 63,
+          "mean": 41.09749760316354,
+          "std": 24.144136788106838,
+          "min": 2.14479300120729,
+          "max": 119.14300499483943
+        },
+        "filter_delay_ms": {
+          "n": 63,
+          "mean": 59.08244809133048,
+          "std": 0.0,
+          "min": 59.08244809133048,
+          "max": 59.08244809133048
+        },
+        "other_ms": {
+          "n": 63,
+          "mean": 19.423037285703224,
+          "std": 14.270824046251299,
+          "min": 2.0347930012072903,
+          "max": 76.57100499483943
+        }
+      }
+    },
+    "snn": {
+      "confusion": {
+        "circle": {
+          "circle": 4,
+          "stroke": 1
+        },
+        "square": {
+          "triangle": 2,
+          "square": 5,
+          "stroke": 1,
+          "idle": 1
+        },
+        "stroke": {
+          "stroke": 5
+        },
+        "triangle": {
+          "triangle": 5,
+          "stroke": 1
+        },
+        "idle": {
+          "stroke": 4,
+          "idle": 2
+        }
+      },
+      "accuracy_on_known_classes": 0.6774193548387096,
+      "idle_false_detections": 4,
+      "idle_captures": 6,
+      "gestures_missed_as_idle": 1,
+      "gesture_captures": 25,
+      "incomplete": {},
+      "unknown": {},
+      "timing": {
+        "window_ms": {
+          "n": 63,
+          "mean": 2516.6555714285714,
+          "std": 0.0682230011079538,
+          "min": 2516.527,
+          "max": 2516.727
+        },
+        "prep_ms": {
+          "n": 63,
+          "mean": 0.0014761904761904762,
+          "std": 0.001479506705684668,
+          "min": 0.001,
+          "max": 0.006
+        },
+        "inference_ms": {
+          "n": 63,
+          "mean": 4.802682539682539,
+          "std": 1.0027486872848603,
+          "min": 2.152,
+          "max": 6.449
+        },
+        "dfx_ms": {
+          "n": 32,
+          "mean": 42.454,
+          "std": 0.0,
+          "min": 42.454,
+          "max": 42.454
+        },
+        "end_to_end_ms": {
+          "n": 63,
+          "mean": 43.28915704738594,
+          "std": 21.939718318667087,
+          "min": 10.520566000195686,
+          "max": 119.14300499483943
+        },
+        "filter_delay_ms": {
+          "n": 63,
+          "mean": 59.08244809133048,
+          "std": 0.0,
+          "min": 59.08244809133048,
+          "max": 59.08244809133048
+        },
+        "other_ms": {
+          "n": 63,
+          "mean": 16.921061809290705,
+          "std": 14.768416143102392,
+          "min": 1.2464759995441383,
+          "max": 70.85100499483943
+        }
+      }
+    }
+  }
+}
