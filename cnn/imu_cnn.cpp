@@ -142,6 +142,50 @@ for(int c=0;c<BOTTLENECK_CH;c++)
 }
 }
 
+#if CNN_HEAD_DENSE
+// ============================================================
+// DENSE over the flattened bins (keeps the order of the bins)
+// logit[o] = B[o] + sum over bin b, channel c of bins[b][c] * W[b*CH + c][o]
+// ============================================================
+static int dense_logits_argmax(
+    data_t bins[NB][BOTTLENECK_CH],
+    data_t logits_out[N_CLASSES])
+{
+#pragma HLS INLINE off
+#pragma HLS BIND_OP op=mul impl=dsp
+
+    acc_t logits[N_CLASSES];
+#pragma HLS ARRAY_PARTITION variable=logits complete dim=1
+// all N_CLASSES weights of one input are read in the same cycle
+#pragma HLS ARRAY_PARTITION variable=weights::DENSE_W complete dim=2
+
+    for(int o=0;o<N_CLASSES;o++)
+        logits[o]=weights::DENSE_B[o];
+
+    // 40 inputs x N_CLASSES; one input per iteration, all classes in parallel
+    for(int b=0;b<NB;b++)
+    for(int c=0;c<BOTTLENECK_CH;c++)
+    {
+#pragma HLS PIPELINE II=1
+        data_t v=bins[b][c];
+        for(int o=0;o<N_CLASSES;o++)
+            logits[o]+=v*weights::DENSE_W[b*BOTTLENECK_CH+c][o];
+    }
+
+    for(int o=0;o<N_CLASSES;o++)
+        logits_out[o]=(data_t)logits[o];
+
+    // -------- ARGMAX --------
+    int argmax=0;
+    data_t maxv=(data_t)logits[0];
+
+    for(int o=1;o<N_CLASSES;o++){
+        data_t v=(data_t)logits[o];
+        if(v>maxv){ maxv=v; argmax=o; }
+    }
+    return argmax;
+}
+#else
 // ============================================================
 // GAP → CLS
 // ============================================================
@@ -193,6 +237,7 @@ static int cls_gap_logits_argmax(
     }
     return argmax;
 }
+#endif
 
 // ============================================================
 // TOP
@@ -232,7 +277,11 @@ conv1_relu_maxpool(x,pool1);
 depthwise_pointwise_relu_fused(pool1,pw);
 avgpool_bins(pw,bins);
 
+#if CNN_HEAD_DENSE
+*pred_out = dense_logits_argmax(bins, logits_out);
+#else
 *pred_out = cls_gap_logits_argmax(bins, logits_out);
+#endif
 
 }
 

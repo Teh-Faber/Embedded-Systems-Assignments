@@ -43,7 +43,17 @@ const data_t PW_B[BOTTLENECK_CH] =
 #include "trained_model/weights_cstyle_folded/layer_3_pw1x1_BIAS.txt"
 ;
 
-// ================= CLS 1x1 (1x1, 8 -> 4) =================
+#if CNN_HEAD_DENSE
+// ================= DENSE (flatten 5 bins x 8 -> N_CLASSES) =================
+const data_t DENSE_W[NB * BOTTLENECK_CH][N_CLASSES] =
+#include "trained_model/weights_cstyle_folded/layer_4_dense_WEIGHTS.txt"
+;
+
+const data_t DENSE_B[N_CLASSES] =
+#include "trained_model/weights_cstyle_folded/layer_4_dense_BIAS.txt"
+;
+#else
+// ================= CLS 1x1 (1x1, 8 -> N_CLASSES) =================
 const data_t CLS_W[BOTTLENECK_CH][N_CLASSES] =
 #include "trained_model/weights_cstyle_folded/layer_4_cls_1x1_WEIGHTS.txt"
 ;
@@ -51,6 +61,7 @@ const data_t CLS_W[BOTTLENECK_CH][N_CLASSES] =
 const data_t CLS_B[N_CLASSES] =
 #include "trained_model/weights_cstyle_folded/layer_4_cls_1x1_BIAS.txt"
 ;
+#endif
 
 } // namespace weights
 

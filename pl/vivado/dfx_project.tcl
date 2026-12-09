@@ -1,13 +1,15 @@
-# Creates one of the two DFX projects of the IMU system:
+# Creates one of the three DFX projects of the IMU system:
 #
 #   vivado -mode batch -source pl/vivado/dfx_project.tcl -tclargs fir   -> pl/vivado/dfx_fir/
 #   vivado -mode batch -source pl/vivado/dfx_project.tcl -tclargs iir   -> pl/vivado/dfx_iir/
+#   vivado -mode batch -source pl/vivado/dfx_project.tcl -tclargs raw   -> pl/vivado/dfx_raw/
 #   (or in the Vivado Tcl console:  set dfx_filter iir; source <repo>/pl/vivado/dfx_project.tcl)
 #
-# The two static designs are identical except for the IMU filter cell:
+# The static designs are identical except for the IMU filter cell:
 #   fir  Xilinx FIR Compiler with the coefficients from filters/fir_lowpass.coe (lab 6 flow)
 #   iir  pl/hdl/iir_mc.vhd, coefficients in pl/hdl/iir_coeffs_pkg.vhd
-# Both get the sampling rate, window length and IMU settings from
+#   raw  no filter cell: imu_capture with FILTER_ID 0 writes the raw samples to the filtered ring
+# All get the sampling rate, window length and IMU settings from
 # pl/vivado/imu_params.tcl. All three files come from filters/design_filters.py.
 #
 # The script builds the static block design and one reconfigurable module (RM)
@@ -28,8 +30,8 @@ if {[info exists argv] && [llength $argv] > 0} {
 if {![info exists dfx_filter]} {
     set dfx_filter fir
 }
-if {$dfx_filter ni {fir iir}} {
-    error "dfx_filter must be fir or iir, not '$dfx_filter'"
+if {$dfx_filter ni {fir iir raw}} {
+    error "dfx_filter must be fir, iir or raw, not '$dfx_filter'"
 }
 set proj_name  dfx_$dfx_filter
 set proj_dir   [file join $script_dir $proj_name]
@@ -292,6 +294,18 @@ if {$dfx_filter eq "fir"} {
         CONFIG.FILT_FLUSH   [expr {$fir_taps - 1}] \
     ] $cap
     puts "DFX: FIR Compiler, $fir_taps taps, output $fir_out_w bits"
+} elseif {$dfx_filter eq "raw"} {
+    # No filter: with FILTER_ID 0 imu_capture copies each raw sample to the
+    # filtered ring and never sends on m_axis_raw (tvalid stays 0).
+    set filt {}
+    set_property -dict [list \
+        CONFIG.FILTER_ID    0 \
+        CONFIG.FILT_DATA_W  16 \
+        CONFIG.FILT_TDATA_W 16 \
+        CONFIG.FILT_SHIFT   0 \
+        CONFIG.FILT_FLUSH   0 \
+    ] $cap
+    puts "DFX: no filter (raw)"
 } else {
     # Hand-written IIR (no IIR IP in Vivado): int16 in, int16 out
     set filt [create_bd_cell -type module -reference iir_mc filter]
@@ -303,11 +317,16 @@ if {$dfx_filter eq "fir"} {
     ] $cap
     puts "DFX: IIR (iir_mc.vhd)"
 }
-set filt_in  [get_bd_intf_pins -of_objects $filt -filter {MODE == Slave && VLNV =~ "*axis*"}]
-set filt_out [get_bd_intf_pins -of_objects $filt -filter {MODE == Master && VLNV =~ "*axis*"}]
-connect_bd_intf_net [get_bd_intf_pins imu_capture/m_axis_raw] $filt_in
-connect_bd_intf_net $filt_out [get_bd_intf_pins imu_capture/s_axis_filt]
-connect_bd_net [get_bd_pins imu_capture/filt_aresetn] [get_bd_pins -of_objects $filt -filter {TYPE == rst}]
+if {$filt eq {}} {
+    # raw: loop the (never valid) raw stream back so s_axis_filt is driven
+    connect_bd_intf_net [get_bd_intf_pins imu_capture/m_axis_raw] [get_bd_intf_pins imu_capture/s_axis_filt]
+} else {
+    set filt_in  [get_bd_intf_pins -of_objects $filt -filter {MODE == Slave && VLNV =~ "*axis*"}]
+    set filt_out [get_bd_intf_pins -of_objects $filt -filter {MODE == Master && VLNV =~ "*axis*"}]
+    connect_bd_intf_net [get_bd_intf_pins imu_capture/m_axis_raw] $filt_in
+    connect_bd_intf_net $filt_out [get_bd_intf_pins imu_capture/s_axis_filt]
+    connect_bd_net [get_bd_pins imu_capture/filt_aresetn] [get_bd_pins -of_objects $filt -filter {TYPE == rst}]
+}
 
 # Shared BRAM: the AXI BRAM controller on port A for the PS, imu_capture on port B
 set bram_ctrl [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_bram_ctrl imu_bram_ctrl]
@@ -336,8 +355,12 @@ connect_bd_net [get_bd_pins emio/decouple] [get_bd_pins imu_capture/decouple]
 
 # Clock and reset of the IMU front end (the filter's reset comes from imu_capture)
 connect_bd_net $clk \
-    [get_bd_pins imu_capture/aclk] [get_bd_pins -of_objects $filt -filter {TYPE == clk}] \
+    [get_bd_pins imu_capture/aclk] \
     [get_bd_pins imu_bram_ctrl/s_axi_aclk]
+# filter clock in its own call (raw has no filter cell)
+if {$filt ne {}} {
+    connect_bd_net $clk [get_bd_pins -of_objects $filt -filter {TYPE == clk}]
+}
 connect_bd_net [get_bd_pins rst_static/peripheral_aresetn] \
     [get_bd_pins imu_capture/aresetn] [get_bd_pins imu_bram_ctrl/s_axi_aresetn]
 

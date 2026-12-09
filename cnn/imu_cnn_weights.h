@@ -4,9 +4,16 @@
 #include "ap_fixed.h"
 #include "trained_model/weights_cstyle_folded/model_config.h"
 
+// Head type from train_cnn.py (--head). Older model_config.h files have no
+// CNN_HEAD_DENSE: those are cls 1x1 + GAP models.
+#ifndef CNN_HEAD_DENSE
+#define CNN_HEAD_DENSE 0
+#endif
+
 // ---------- types ----------
 typedef ap_fixed<16,8> data_t;
-typedef ap_ufixed<16,-8> istd_t;       // 1/std, LSB 2^-24 (values < 2^-8)
+typedef ap_ufixed<24,0> istd_t;        // 1/std, LSB 2^-24 (values < 1, i.e. std > 1 LSB).
+                                       // Was <16,-8> (std > 256 only): a_z std is 43 on the wire-pull data
 
 // ---------- network sizes ----------
 static const int WINDOW = CNN_WINDOW;
@@ -40,9 +47,15 @@ extern const data_t DW_B[C1];
 extern const data_t PW_W[C1][BOTTLENECK_CH];  // 16 x 8
 extern const data_t PW_B[BOTTLENECK_CH];
 
+#if CNN_HEAD_DENSE
+// dense head (flatten the bins, NB*BOTTLENECK_CH -> N_CLASSES), row = bin*BOTTLENECK_CH + channel
+extern const data_t DENSE_W[NB * BOTTLENECK_CH][N_CLASSES];   // 40 x 5
+extern const data_t DENSE_B[N_CLASSES];
+#else
 // classifier (1x1, BOTTLENECK_CH -> N_CLASSES)
 extern const data_t CLS_W[BOTTLENECK_CH][N_CLASSES];
 extern const data_t CLS_B[N_CLASSES];
+#endif
 
 } // namespace weights
 

@@ -31,13 +31,12 @@
 //        bit 31~0 - input_r[63:32] (Read/Write)
 // 0x18 : reserved
 // 0x1c : Data signal of pred_out
-//        bit 7~0 - pred_out[7:0] (Read)
-//        others  - reserved
+//        bit 31~0 - pred_out[31:0] (Read)
 // 0x20 : Control signal of pred_out
 //        bit 0  - pred_out_ap_vld (Read/COR)
 //        others - reserved
 // 0x40 ~
-// 0x5f : Memory 'logits_out' (8 * 32b)
+// 0x7f : Memory 'logits_out' (9 * 32b)
 //        Word n : bit [31:0] - logits_out[n]
 // (SC = Self Clear, COR = Clear on Read, TOW = Toggle on Write, COH = Clear on Handshake)
 
@@ -48,10 +47,10 @@
 #define XIMU_SNN_CONTROL_ADDR_INPUT_R_DATA    0x10
 #define XIMU_SNN_CONTROL_BITS_INPUT_R_DATA    64
 #define XIMU_SNN_CONTROL_ADDR_PRED_OUT_DATA   0x1c
-#define XIMU_SNN_CONTROL_BITS_PRED_OUT_DATA   8
+#define XIMU_SNN_CONTROL_BITS_PRED_OUT_DATA   32
 #define XIMU_SNN_CONTROL_ADDR_PRED_OUT_CTRL   0x20
 #define XIMU_SNN_CONTROL_ADDR_LOGITS_OUT_BASE 0x40
-#define XIMU_SNN_CONTROL_ADDR_LOGITS_OUT_HIGH 0x5f
+#define XIMU_SNN_CONTROL_ADDR_LOGITS_OUT_HIGH 0x7f
 #define XIMU_SNN_CONTROL_WIDTH_LOGITS_OUT     32
-#define XIMU_SNN_CONTROL_DEPTH_LOGITS_OUT     8
+#define XIMU_SNN_CONTROL_DEPTH_LOGITS_OUT     9
 

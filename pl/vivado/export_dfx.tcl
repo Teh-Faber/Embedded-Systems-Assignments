@@ -1,11 +1,12 @@
-# Exports what the PS needs from an implemented DFX project (FIR or IIR design).
+# Exports what the PS needs from an implemented DFX project (FIR, IIR or raw design).
 #
 #   vivado -mode batch -source pl/vivado/export_dfx.tcl -tclargs fir
 #   vivado -mode batch -source pl/vivado/export_dfx.tcl -tclargs iir
+#   vivado -mode batch -source pl/vivado/export_dfx.tcl -tclargs raw
 #   (or in the Vivado Tcl console with the project open:  source <repo>/pl/vivado/export_dfx.tcl)
 #
 # Run it after Generate Bitstream has finished for all implementation runs.
-# <f> is fir or iir:
+# <f> is fir, iir or raw:
 #
 #   ps/bitstreams/<f>/cnn_partial.bin   partial bitstream of the CNN module
 #   ps/bitstreams/<f>/snn_partial.bin   partial bitstream of the SNN module
@@ -27,9 +28,9 @@ if {[llength [get_projects -quiet]] == 0} {
     }
     open_project [file join $script_dir dfx_$dfx_filter dfx_$dfx_filter.xpr]
 }
-# The open project decides which design is exported: dfx_fir or dfx_iir.
-if {![regexp {^dfx_(fir|iir)$} [get_property NAME [current_project]] -> dfx_filter]} {
-    error "Open project [get_property NAME [current_project]] is not dfx_fir or dfx_iir."
+# The open project decides which design is exported: dfx_fir, dfx_iir or dfx_raw.
+if {![regexp {^dfx_(fir|iir|raw)$} [get_property NAME [current_project]] -> dfx_filter]} {
+    error "Open project [get_property NAME [current_project]] is not dfx_fir, dfx_iir or dfx_raw."
 }
 set out_dir [file join $repo_dir ps bitstreams $dfx_filter]
 file mkdir $out_dir
