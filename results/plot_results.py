@@ -2,7 +2,7 @@
 """Comparison figures from results/*/summary.json (written by results/collect.py).
 
     python results/plot_results.py
-    python results/plot_results.py --config cnn_fir_s1_idle_v2_grouped --config snn_fir_s45_idle_event
+    python results/plot_results.py --config cnn_fir_s1_idle_final_grouped --config snn_fir_s43_idle_event
 
 Writes PNGs to results/figures/:
     accuracy.png      test accuracy per model and filter: Python, HLS C-sim, board

@@ -2,7 +2,7 @@
 
 Use Vivado and Vitis 2026.1, a PYNQ-Z2, and an LSM6DSO32 on PMOD JB. Run terminal commands from the repository root unless a step gives another folder.
 
-The main build pairs the CNN with the tuned Event-SNN for FIR, 250 samples and five classes including Idle. The Event-SNN's quantised weights and reference vectors are in [snn/event_model](snn/event_model). Generate both HLS IPs from the current sources before creating the Vivado project. The tracked packages in `pl/ip/` are older build artifacts.
+The main build pairs the CNN with the tuned Event-SNN for FIR, 250 samples and five classes including Idle. The [Event-SNN model package](snn/README.md#build-with-the-selected-model) was exported from seed 43, epoch 92, trained with the grouped `final.csv` in `data_final.zip`. Generate both HLS IPs from the current sources before creating the Vivado project. The tracked packages in `pl/ip/` are older build artifacts.
 
 The [FIR250 baseline branch](https://github.com/Teh-Faber/Embedded-Systems-Assignments/tree/experiment/snn-baseline-fir250) preserves the baseline SNN and its benchmark.
 
@@ -50,7 +50,7 @@ If the venv already exists, reuse it. The list should include a USB serial port 
 
 ## 3. Build and verify both HLS IPs
 
-The checked-in CNN weights build a five-class FIR250 CNN. The checked-in Event-SNN header is the fixed-point export of the selected checkpoint. The Event-SNN testbench checks the predicted class and all nine output words against the reference vectors. For a paired accuracy comparison on the new grouped split, train the CNN as described in step 7 before packaging.
+The checked-in CNN weights build a five-class FIR250 CNN. The Event-SNN HLS build reads `snn/event_model/event_weights.h` directly. This header contains the quantised weights, encoder thresholds and Q15 decay table for the selected checkpoint. The Event-SNN testbench checks the predicted class and all nine output words against the reference vectors. For a paired accuracy comparison on the final grouped split, train the CNN as described in step 7 before packaging.
 
 In **Windows Command Prompt**, load the Vitis 2026.1 settings and use your own clone path. Run each HLS command after the previous one succeeds.
 
@@ -167,23 +167,23 @@ On Ubuntu, run `"$imu_python" pc/replay_test.py --port "$imu_port" --models both
 
 ## 7. Compare CNN and Event-SNN on paired windows
 
-The checked-in CNN and Event-SNN have different original split protocols. For a paired comparison, train the CNN on the Event-SNN's grouped `imu_v2` split. The Event-SNN package already carries its selected weights, encoder thresholds and reference outputs for 290 held-out windows.
+The Event-SNN package contains the reference outputs for 700 held-out windows from `data_final.zip`. For a paired board comparison, train a FIR250 CNN on the same recordings and grouped split. Select the GAP head for the current CNN HLS implementation. The dense CNN summaries in [the dataset notes](docs/dataset_final.md) are software results.
 
 ```powershell
-Expand-Archive -LiteralPath .\data.zip -DestinationPath .\cnn\build\recordings
+Expand-Archive -LiteralPath .\data_final.zip -DestinationPath .\cnn\build\recordings_final
 & $imuPython -m pip install tensorflow scikit-learn
-& $imuPython .\cnn\train_cnn.py --filter fir --data-root .\cnn\build\recordings\data\imu_v2 --split-manifest .\snn\event_model\split.csv --seed 1 --dropout 0.3 --tag v2_grouped
+& $imuPython .\cnn\train_cnn.py --filter fir --head gap --data-root .\cnn\build\recordings_final\imu_v2 --split-manifest .\snn\event_model\split.csv --seed 1 --dropout 0.3 --tag final_grouped
 ```
 
-On Ubuntu, create `cnn/build/recordings` and extract the archive there with `unzip data.zip -d cnn/build/recordings`. Use the same Python arguments with forward slashes. The manifest selects all five classes. After training, repeat steps 3–6 with the newly exported CNN weights, then run paired replay.
+On Ubuntu, create the destination with `mkdir -p cnn/build/recordings_final` and run `unzip data_final.zip -d cnn/build/recordings_final`. Use the same Python arguments with forward slashes. The manifest selects all five classes. After training, repeat steps 3–6 with the newly exported CNN weights, then run paired replay.
 
 ```powershell
 & $imuPython .\pc\replay_test.py --port $imuPort --models both --paired --repeat 5
 & $imuPython .\results\collect.py
-& $imuPython .\results\plot_results.py --config cnn_fir_s1_idle_v2_grouped --config snn_fir_s45_idle_event
+& $imuPython .\results\plot_results.py --config cnn_fir_s1_idle_final_grouped --config snn_fir_s43_idle_event
 ```
 
-`--paired` checks that the two models receive identical labelled input windows before either inference loop runs. Expect 290 windows per model with the shared split. Collect reports after the fresh build and paired replay so accuracy, latency and resource usage refer to the same hardware configuration.
+`--paired` checks that the two models receive identical labelled input windows before either inference loop runs. Expect 700 windows per model with the shared split. Collect reports after the fresh build and paired replay so accuracy, latency and resource usage refer to the same hardware configuration.
 
 ## 8. Record or change the models and filters
 

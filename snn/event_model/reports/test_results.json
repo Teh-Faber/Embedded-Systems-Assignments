@@ -1,7 +1,7 @@
 {
   "model": "snn",
   "architecture": "event",
-  "config": "snn_fir_s45_idle_event",
+  "config": "snn_fir_s43_idle_event",
   "filter": "fir",
   "window": 250,
   "classes": [
@@ -12,101 +12,102 @@
     "idle"
   ],
   "eval_stride": 10,
-  "seed": 45,
-  "best_epoch": 84,
+  "seed": 43,
+  "best_epoch": 92,
   "settings": {
     "stride": 2,
-    "delta_threshold": 0.35,
+    "delta_threshold": 0.25,
     "beta": 0.9,
     "lr": 0.001,
-    "augmentation": "off"
+    "augmentation": "original",
+    "time_stretch": 0.0
   },
   "encoder_thresholds": [
-    213,
-    183,
-    1357,
-    101,
-    137,
-    241
+    114,
+    94,
+    11,
+    32,
+    67,
+    217
   ],
-  "data_sha256": "5442f43c69a2a312b1e402be0ff2569bf21a52f836c1a2f22ddaed603e4fa4e0",
-  "checkpoint": "event_01_s45.pt",
-  "checkpoint_sha256": "4fef88580c540e5e145fa375bb1ec2f762f44314747083e30513dc7f9e2ec938",
+  "data_sha256": "4aa536b2120b1f9991faf5fa1653e788e8657b6242171f9a38e03c3dfc763678",
+  "checkpoint": "event_01_s43.pt",
+  "checkpoint_sha256": "f281d5c72f9687c6f31eddcf14129055dd84c12149d085e755e27e8994384b69",
   "validation": {
-    "accuracy": 0.762962962962963,
-    "balanced_accuracy": 0.744,
-    "gesture_accuracy": 0.68,
-    "idle_recall": 1.0,
+    "accuracy": 0.9854545454545455,
+    "balanced_accuracy": 0.9866666666666667,
+    "gesture_accuracy": 0.99,
+    "idle_recall": 0.9733333333333334,
     "gesture_to_idle": 0,
-    "idle_to_gesture": 0,
+    "idle_to_gesture": 4,
     "confusion": [
       [
-        20,
+        99,
         0,
-        5,
-        0,
-        0
-      ],
-      [
-        0,
-        25,
-        0,
-        0,
-        0
-      ],
-      [
-        6,
-        0,
-        18,
         1,
-        0
-      ],
-      [
-        5,
-        15,
         0,
-        5,
         0
       ],
       [
         0,
+        98,
+        0,
+        2,
+        0
+      ],
+      [
         0,
         0,
+        100,
         0,
-        35
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        99,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        146
       ]
     ]
   },
-  "n_test_windows": 290,
+  "n_test_windows": 700,
   "reference_precision": "fixed_point",
-  "test_accuracy": 0.7724137931034483,
+  "test_accuracy": 0.8771428571428571,
   "confusion": [
     [
-      60,
-      1,
+      93,
+      5,
+      2,
       0,
+      0
+    ],
+    [
+      11,
+      85,
+      1,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      70,
+      2,
+      28
+    ],
+    [
       4,
-      0
-    ],
-    [
+      30,
       0,
-      39,
-      0,
-      26,
-      0
-    ],
-    [
-      17,
-      1,
-      38,
-      9,
-      0
-    ],
-    [
-      0,
-      8,
-      0,
-      57,
+      66,
       0
     ],
     [
@@ -114,7 +115,7 @@
       0,
       0,
       0,
-      30
+      300
     ]
   ]
 }

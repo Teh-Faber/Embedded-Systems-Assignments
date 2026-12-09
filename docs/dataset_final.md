@@ -1,6 +1,6 @@
 # Final dataset (wire-pull, two people)
 
-`data_final.zip` holds the dataset that the CNN results from 7 Dec use. It replaces the 5 Dec dataset for all new training. `data.zip` is unchanged and still belongs to the Event-SNN package on main.
+`data_final.zip` supplies the grouped `final.csv` recordings for the CNN software results and the packaged FIR250 Event-SNN. The 5 Dec archive and its split reproduce the earlier Event-SNN at commit [f6a5d31](https://github.com/Teh-Faber/Embedded-Systems-Assignments/tree/f6a5d31).
 
 Unzip it into its own folder, not into `data/`:
 
@@ -21,7 +21,7 @@ This gives `data_final/imu_v2/` (the takes and their run streams) and `data_fina
 
 The two zips use the same take names for different recordings.
 
-- `data.zip` (5 Dec) has 20 upside-down idle takes, `idle_001`–`idle_020`, recorded on 2 Dec with a_z about −7880. The Event-SNN package on main (`snn/event_model/split.csv`) trains on them.
+- `data.zip` (5 Dec) has 20 upside-down idle takes, `idle_001`–`idle_020`, recorded on 2 Dec with a_z about −7880. The earlier Event-SNN export at `f6a5d31` used these recordings.
 - In `data_final.zip` those 20 takes are deleted. `idle_001`–`idle_020` are new takes from 7 Dec (the group mate's idle runs 09:39 and 10:24).
 
 A model trained on one zip cannot be reproduced or exported with the other. The data fingerprint check in `snn/export_event_model.py` and `tune_pair.py` stops with an error if the data does not match.
@@ -69,7 +69,7 @@ Idle:
 | test (`final_U`) | 6 Dec 08:09, 11:20 | 7 Dec 14:10 (first person) | 30 |
 | test (`final_M`) | 7 Dec 10:26 | 7 Dec 14:11, 15:14 (group mate) | 30 |
 
-`final.csv` puts both test sets together: 320 train, 110 val and 140 test takes.
+`final.csv` combines both test sets for 320 train, 110 validation and 140 test takes. The shipped [Event-SNN split](../snn/event_model/split.csv) is a copy of this manifest and yields 700 test windows at stride 10.
 
 Hand-on-wire idle must be in training and validation. Without it, a resting hand on the wire is read as a stroke, because the sensor then sits in the same posture as at the start of a stroke.
 
