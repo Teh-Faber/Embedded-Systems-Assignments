@@ -23,6 +23,10 @@ compile_commands.json
 # Recordings (pc/imu_tool.py writes to data/imu/)
 /data/
 
+# Test vectors of new training-run copies (about 2 MB each, recreated by train_cnn.py).
+# Files already tracked stay tracked; cnn/trained_model*/ is not affected.
+results/*/train/reports/test_vectors.txt
+
 # Workspaces
 pl/vivado/*/
 
