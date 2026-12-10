@@ -151,7 +151,7 @@ class LiveMonitor:
         self.connected = False
         self.error = ""
         self.capture = None
-        self.settings = {"model": "cnn", "high": 60, "low": 30, "pre": 20}
+        self.settings = {"model": "cnn", "high": 40, "low": 20, "pre": 50}   # gyro trigger: 40/20 deg/s, 50 samples (about 0.5 s) before
         self.lost = 0
 
     def snapshot(self, after, epoch, inspect=False):

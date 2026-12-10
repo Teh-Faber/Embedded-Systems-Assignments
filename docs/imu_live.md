@@ -15,7 +15,7 @@ $imuPython = (Resolve-Path .\pc\.venv\Scripts\python.exe).Path
 
 Open [IMU Live](http://127.0.0.1:8000). Set **SW1 low**, choose **Both models → Apply → Start on PC**, and move the IMU when the page says **Capturing**. Expect **250 / 250 samples** with five class scores for the CNN and the Event-SNN. Stop the server with **Ctrl+C** to free COM3 before you record training data.
 
-With the updated PS firmware you can also set **SW1 high** and start from the gyro trigger on the board. Hold your hand still briefly before you move it. The page shows **Capturing → Result** when the gyro trigger fires. The defaults are a high threshold of 60 °/s, a low threshold of 30 °/s and 20 samples before the trigger. On the original firmware build, Start on PC is available with SW1 low.
+With the updated PS firmware you can also set **SW1 high** and start from the gyro trigger on the board. Hold your hand still briefly before you move it. The page shows **Capturing → Result** when the gyro trigger fires. The defaults are a high threshold of 40 °/s, a low threshold of 20 °/s and 50 samples (about 0.5 s) before the trigger. On the original firmware build, Start on PC is available with SW1 low.
 
 ## 2. Record training data
 
