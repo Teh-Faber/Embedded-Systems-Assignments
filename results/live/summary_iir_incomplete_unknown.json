@@ -1,0 +1,188 @@
+{
+  "captures": 30,
+  "errors": {},
+  "filters": {
+    "iir": 30
+  },
+  "sources": {
+    "gyro": 30
+  },
+  "sample_rate_hz": {
+    "n": 30,
+    "mean": 98.9433984519408,
+    "std": 0.0019270474914154835,
+    "min": 98.9419568334918,
+    "max": 98.94588852017085
+  },
+  "samples_lost_during_session": 0,
+  "predictions_per_minute": 12.587940752758856,
+  "shortest_gap_between_predictions_s": 2.448,
+  "models": {
+    "cnn": {
+      "confusion": {
+        "incomplete": {
+          "triangle": 10,
+          "circle": 1,
+          "stroke": 4
+        },
+        "unknown": {
+          "stroke": 1,
+          "triangle": 7,
+          "idle": 2,
+          "square": 5
+        }
+      },
+      "accuracy_on_known_classes": null,
+      "idle_false_detections": 0,
+      "idle_captures": 0,
+      "gestures_missed_as_idle": 0,
+      "gesture_captures": 0,
+      "incomplete": {
+        "triangle": 10,
+        "circle": 1,
+        "stroke": 4
+      },
+      "unknown": {
+        "stroke": 1,
+        "triangle": 7,
+        "idle": 2,
+        "square": 5
+      },
+      "timing": {
+        "window_ms": {
+          "n": 30,
+          "mean": 2516.5903333333335,
+          "std": 0.04901325178531152,
+          "min": 2516.527,
+          "max": 2516.627
+        },
+        "prep_ms": {
+          "n": 30,
+          "mean": 0.0010333333333333334,
+          "std": 0.00018257418583505537,
+          "min": 0.001,
+          "max": 0.002
+        },
+        "inference_ms": {
+          "n": 30,
+          "mean": 0.109,
+          "std": 0.0,
+          "min": 0.109,
+          "max": 0.109
+        },
+        "dfx_ms": {
+          "n": 16,
+          "mean": 42.454125,
+          "std": 0.0005000000000006111,
+          "min": 42.454,
+          "max": 42.456
+        },
+        "end_to_end_ms": {
+          "n": 30,
+          "mean": 35.892557800025315,
+          "std": 21.592963752699283,
+          "min": 2.1455510000123468,
+          "max": 65.36000300047817
+        },
+        "filter_delay_ms": {
+          "n": 30,
+          "mean": 59.08091654549392,
+          "std": 0.0,
+          "min": 59.08091654549392,
+          "max": 59.08091654549392
+        },
+        "other_ms": {
+          "n": 30,
+          "mean": 13.140324466691983,
+          "std": 8.200669401066618,
+          "min": 2.035551000012347,
+          "max": 34.81989699998361
+        }
+      }
+    },
+    "snn": {
+      "confusion": {
+        "incomplete": {
+          "square": 2,
+          "circle": 1,
+          "stroke": 3,
+          "triangle": 5,
+          "idle": 4
+        },
+        "unknown": {
+          "circle": 1,
+          "triangle": 10,
+          "square": 4
+        }
+      },
+      "accuracy_on_known_classes": null,
+      "idle_false_detections": 0,
+      "idle_captures": 0,
+      "gestures_missed_as_idle": 0,
+      "gesture_captures": 0,
+      "incomplete": {
+        "square": 2,
+        "circle": 1,
+        "stroke": 3,
+        "triangle": 5,
+        "idle": 4
+      },
+      "unknown": {
+        "circle": 1,
+        "triangle": 10,
+        "square": 4
+      },
+      "timing": {
+        "window_ms": {
+          "n": 30,
+          "mean": 2516.5903333333335,
+          "std": 0.04901325178531152,
+          "min": 2516.527,
+          "max": 2516.627
+        },
+        "prep_ms": {
+          "n": 30,
+          "mean": 0.0010333333333333334,
+          "std": 0.00018257418583505537,
+          "min": 0.001,
+          "max": 0.002
+        },
+        "inference_ms": {
+          "n": 30,
+          "mean": 4.3826,
+          "std": 0.8222388947258576,
+          "min": 2.972,
+          "max": 5.964
+        },
+        "dfx_ms": {
+          "n": 15,
+          "mean": 42.454,
+          "std": 0.0,
+          "min": 42.454,
+          "max": 42.454
+        },
+        "end_to_end_ms": {
+          "n": 30,
+          "mean": 41.24730876674221,
+          "std": 23.05306922017199,
+          "min": 5.852946999766573,
+          "max": 100.98734100029105
+        },
+        "filter_delay_ms": {
+          "n": 30,
+          "mean": 59.08091654549392,
+          "std": 0.0,
+          "min": 59.08091654549392,
+          "max": 59.08091654549392
+        },
+        "other_ms": {
+          "n": 30,
+          "mean": 15.636675433408875,
+          "std": 12.816523962108379,
+          "min": 1.6439469997665732,
+          "max": 55.55834100029105
+        }
+      }
+    }
+  }
+}
