@@ -1,0 +1,27 @@
+{
+  "data_sha256": "4aa536b2120b1f9991faf5fa1653e788e8657b6242171f9a38e03c3dfc763678",
+  "window": 250,
+  "filter": "fir",
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "split": "grouped manifest",
+  "eval_stride": 10,
+  "sweep": null,
+  "seeds": [
+    43,
+    44,
+    45
+  ],
+  "epochs": 100,
+  "from_sweeps": [
+    "experiments/snn_event/build/thr-folds"
+  ],
+  "batch_size": 32,
+  "device": "cpu",
+  "torch": "2.15.0+cu132"
+}

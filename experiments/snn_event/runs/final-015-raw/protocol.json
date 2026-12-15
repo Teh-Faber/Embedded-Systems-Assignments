@@ -1,0 +1,25 @@
+{
+  "data_sha256": "5fe8ed131fc41de8b682e5589f2ecc5cb954ce901b9f2a793b66072904762e1b",
+  "window": 250,
+  "filter": "raw",
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "split": "grouped manifest",
+  "eval_stride": 10,
+  "sweep": null,
+  "seeds": [
+    43,
+    44,
+    45
+  ],
+  "epochs": 100,
+  "from_sweeps": [],
+  "batch_size": 32,
+  "device": "cpu",
+  "torch": "2.15.0+cu132"
+}

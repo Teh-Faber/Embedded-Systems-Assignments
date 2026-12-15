@@ -1,0 +1,310 @@
+{
+  "classes": [
+    "circle",
+    "square",
+    "stroke",
+    "triangle",
+    "idle"
+  ],
+  "data_sha256": "5fe8ed131fc41de8b682e5589f2ecc5cb954ce901b9f2a793b66072904762e1b",
+  "test_windows": 700,
+  "results": {
+    "event": {
+      "settings": {
+        "stride": 2,
+        "delta_threshold": 0.15,
+        "beta": 0.9,
+        "lr": 0.001,
+        "augmentation": "original",
+        "time_stretch": 0.0
+      },
+      "runs": [
+        {
+          "seed": 43,
+          "checkpoint": "event_01_s43.pt",
+          "float": {
+            "accuracy": 0.8842857142857142,
+            "balanced_accuracy": 0.8526666666666667,
+            "gesture_accuracy": 0.825,
+            "idle_recall": 0.9633333333333334,
+            "gesture_to_idle": 12,
+            "idle_to_gesture": 11,
+            "confusion": [
+              [
+                100,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                11,
+                67,
+                11,
+                11,
+                0
+              ],
+              [
+                0,
+                0,
+                84,
+                4,
+                12
+              ],
+              [
+                7,
+                14,
+                0,
+                79,
+                0
+              ],
+              [
+                0,
+                0,
+                11,
+                0,
+                289
+              ]
+            ]
+          },
+          "fixed_point": {
+            "accuracy": 0.8885714285714286,
+            "balanced_accuracy": 0.86,
+            "gesture_accuracy": 0.835,
+            "idle_recall": 0.96,
+            "gesture_to_idle": 11,
+            "idle_to_gesture": 12,
+            "confusion": [
+              [
+                100,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                13,
+                65,
+                11,
+                11,
+                0
+              ],
+              [
+                0,
+                0,
+                85,
+                4,
+                11
+              ],
+              [
+                5,
+                11,
+                0,
+                84,
+                0
+              ],
+              [
+                0,
+                0,
+                12,
+                0,
+                288
+              ]
+            ]
+          }
+        },
+        {
+          "seed": 44,
+          "checkpoint": "event_01_s44.pt",
+          "float": {
+            "accuracy": 0.9028571428571428,
+            "balanced_accuracy": 0.8666666666666666,
+            "gesture_accuracy": 0.835,
+            "idle_recall": 0.9933333333333333,
+            "gesture_to_idle": 13,
+            "idle_to_gesture": 2,
+            "confusion": [
+              [
+                99,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                10,
+                73,
+                4,
+                13,
+                0
+              ],
+              [
+                0,
+                0,
+                80,
+                7,
+                13
+              ],
+              [
+                6,
+                12,
+                0,
+                82,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                0,
+                298
+              ]
+            ]
+          },
+          "fixed_point": {
+            "accuracy": 0.9042857142857142,
+            "balanced_accuracy": 0.8686666666666667,
+            "gesture_accuracy": 0.8375,
+            "idle_recall": 0.9933333333333333,
+            "gesture_to_idle": 9,
+            "idle_to_gesture": 2,
+            "confusion": [
+              [
+                99,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                12,
+                72,
+                3,
+                13,
+                0
+              ],
+              [
+                0,
+                0,
+                83,
+                8,
+                9
+              ],
+              [
+                7,
+                12,
+                0,
+                81,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                0,
+                298
+              ]
+            ]
+          }
+        },
+        {
+          "seed": 45,
+          "checkpoint": "event_01_s45.pt",
+          "float": {
+            "accuracy": 0.8971428571428571,
+            "balanced_accuracy": 0.8693333333333333,
+            "gesture_accuracy": 0.845,
+            "idle_recall": 0.9666666666666667,
+            "gesture_to_idle": 12,
+            "idle_to_gesture": 10,
+            "confusion": [
+              [
+                96,
+                3,
+                0,
+                1,
+                0
+              ],
+              [
+                19,
+                76,
+                0,
+                5,
+                0
+              ],
+              [
+                1,
+                0,
+                82,
+                5,
+                12
+              ],
+              [
+                8,
+                8,
+                0,
+                84,
+                0
+              ],
+              [
+                0,
+                0,
+                9,
+                1,
+                290
+              ]
+            ]
+          },
+          "fixed_point": {
+            "accuracy": 0.9057142857142857,
+            "balanced_accuracy": 0.8733333333333333,
+            "gesture_accuracy": 0.845,
+            "idle_recall": 0.9866666666666667,
+            "gesture_to_idle": 10,
+            "idle_to_gesture": 4,
+            "confusion": [
+              [
+                95,
+                2,
+                0,
+                3,
+                0
+              ],
+              [
+                17,
+                78,
+                0,
+                5,
+                0
+              ],
+              [
+                1,
+                0,
+                82,
+                7,
+                10
+              ],
+              [
+                8,
+                9,
+                0,
+                83,
+                0
+              ],
+              [
+                0,
+                0,
+                3,
+                1,
+                296
+              ]
+            ]
+          }
+        }
+      ],
+      "fixed_accuracy_mean": 0.8995238095238095,
+      "float_accuracy_mean": 0.8947619047619048,
+      "fixed_accuracy_std": 0.009511897312113405
+    }
+  }
+}
